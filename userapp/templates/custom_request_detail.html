@@ -1,0 +1,347 @@
+{% extends 'usernav.html' %}
+{% load static %}
+
+{% block main %}
+<div class="container-fluid py-5" style="margin-top: 120px;">
+    <div class="container py-5">
+        <div class="mb-4">
+            <a href="{% url 'my_custom_requests' %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to My Requests
+            </a>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">Custom Request Details</h4>
+                        <div>
+                            <span class="status-badge status-{{ request.status }} me-2">
+                                {{ request.status|title }}
+                            </span>
+                            {% if request.paymentstatus == 'paid' %}
+                            <span class="status-badge payment-paid">
+                                <i class="fas fa-check"></i> Paid
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Seller Info -->
+                        <div class="seller-info mb-4 p-3 bg-light rounded">
+                            <h5><i class="fas fa-store me-2" style="color: #f8b500;"></i>{{ request.sellerid.shop_name }}</h5>
+                            <p class="mb-0 text-muted">
+                                <i class="fas fa-phone"></i> {{ request.sellerid.phone }}<br>
+                                <i class="fas fa-envelope"></i> {{ request.sellerid.login_id.email }}
+                            </p>
+                        </div>
+                        
+                        <!-- Request Details -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Request Details</h5>
+                            <div class="p-3 bg-light rounded">
+                                <p class="mb-0" style="white-space: pre-line;">{{ request.details }}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Reference Image -->
+                        {% if request.photo %}
+                        <div class="mb-4">
+                            <h5 class="mb-3">Reference Image</h5>
+                            <div class="text-center">
+                                <img src="{{ request.photo.url }}" alt="Reference" class="img-fluid rounded" style="max-height: 300px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Delivery Information -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Delivery Address</h5>
+                                {% if request.deliveryaddress %}
+                                <div class="p-3 bg-light rounded">
+                                    <p class="mb-1"><strong>{{ request.deliveryaddress.house_name_number }}</strong></p>
+                                    <p class="mb-1">{{ request.deliveryaddress.place }}, {{ request.deliveryaddress.city }}</p>
+                                    <p class="mb-1">{{ request.deliveryaddress.district }} - {{ request.deliveryaddress.pin }}</p>
+                                    <p class="mb-0"><i class="fas fa-phone"></i> {{ request.deliveryaddress.contact_number }}</p>
+                                </div>
+                                {% else %}
+                                <p class="text-muted">No address provided</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Delivery Date</h5>
+                                {% if request.deliverydate_at %}
+                                <div class="p-3 bg-light rounded">
+                                    <p class="mb-0">
+                                        <i class="fas fa-calendar-check" style="color: #f8b500;"></i> 
+                                        {{ request.deliverydate_at|date:"F d, Y" }}
+                                    </p>
+                                </div>
+                                {% else %}
+                                <p class="text-muted">Not specified</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Timeline -->
+                        <div class="mb-4">
+                            <h5 class="mb-3">Timeline</h5>
+                            <div class="p-3 bg-light rounded">
+                                <p class="mb-1">
+                                    <i class="fas fa-calendar-alt" style="color: #f8b500;"></i> 
+                                    <strong>Requested on:</strong> {{ request.created_at|date:"F d, Y" }}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- Amount and Payment Section -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Amount</h5>
+                                <div class="p-3 bg-light rounded">
+                                    {% if request.amount > 0 %}
+                                    <h3 class="text-primary mb-0">${{ request.amount|floatformat:2 }}</h3>
+                                    {% else %}
+                                    <p class="text-muted mb-0">Not set yet</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Payment Status</h5>
+                                <div class="p-3 bg-light rounded">
+                                    <span class="status-badge payment-{{ request.paymentstatus }}" style="font-size: 14px; padding: 8px 16px;">
+                                        {{ request.paymentstatus|title }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Button for Accepted Requests -->
+                        {% if request.status == 'accepted' and request.paymentstatus == 'pending' %}
+                        <div class="dashboard-section p-4" style="background: #f8f9fa; border-radius: 10px; border: 2px dashed #f8b500;">
+                            <div class="text-center">
+                                <h5 class="mb-3">Complete Your Payment</h5>
+                                <p class="mb-3">Amount to pay: <strong class="text-primary" style="font-size: 1.5rem;">${{ request.amount|floatformat:2 }}</strong></p>
+                                <a href="{% url 'make_payment' request.id %}" class="btn btn-primary btn-lg px-5">
+                                    <i class="fas fa-credit-card me-2"></i> Pay Now
+                                </a>
+                                <p class="text-muted small mt-3">
+                                    <i class="fas fa-lock"></i> Secure payment via Credit/Debit Card
+                                </p>
+                            </div>
+                        </div>
+                        {% elif request.paymentstatus == 'paid' %}
+                        <div class="alert alert-success text-center p-4">
+                            <i class="fas fa-check-circle fa-3x mb-3"></i>
+                            <h4>Payment Completed</h4>
+                            <p class="mb-0">Amount paid: <strong>${{ request.amount|floatformat:2 }}</strong></p>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Cancel Button -->
+                        {% if request.status == 'requested' %}
+                        <div class="text-center mt-4">
+                            <button class="btn btn-danger btn-lg cancel-request" data-request-id="{{ request.id }}">
+                                <i class="fas fa-times"></i> Cancel Request
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CSRF Token for AJAX -->
+{% csrf_token %}
+
+<style>
+    .btn-outline-secondary {
+        border-color: #dee2e6;
+    }
+    
+    .btn-outline-secondary:hover {
+        background-color: #f8b500;
+        border-color: #f8b500;
+        color: white;
+    }
+    
+    .card {
+        border: none;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        border-radius: 15px;
+    }
+    
+    .card-header {
+        border-bottom: 1px solid #eee;
+        background: white;
+        border-radius: 15px 15px 0 0 !important;
+    }
+    
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .status-requested {
+        background: #fff3e0;
+        color: #f57c00;
+    }
+    
+    .status-accepted {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+    
+    .status-in_progress {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .status-completed {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .status-cancelled {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+    
+    .status-rejected {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+    
+    .payment-paid {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .payment-pending {
+        background: #fff8e1;
+        color: #f57c00;
+    }
+    
+    .text-primary {
+        color: #f8b500 !important;
+    }
+    
+    .btn-primary {
+        background: #f8b500;
+        border: none;
+    }
+    
+    .btn-primary:hover {
+        background: #e0a000;
+    }
+    
+    .btn-danger {
+        background: #dc3545;
+        border: none;
+    }
+    
+    .btn-danger:hover {
+        background: #c82333;
+    }
+    
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+    
+    .dashboard-section {
+        margin-top: 20px;
+    }
+    
+    .alert-success {
+        background-color: #e8f5e9;
+        border-color: #c3e6cb;
+        color: #155724;
+    }
+</style>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Cancel request button
+    const cancelBtn = document.querySelector('.cancel-request');
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', function() {
+            const requestId = this.dataset.requestId;
+            
+            Swal.fire({
+                title: 'Cancel Request?',
+                text: 'Are you sure you want to cancel this custom request? This action cannot be undone.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, cancel it',
+                cancelButtonText: 'No, keep it'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Show loading
+                    Swal.fire({
+                        title: 'Cancelling...',
+                        text: 'Please wait',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                    
+                    // Get CSRF token
+                    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                    
+                    fetch(`/cancel-custom-request/${requestId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Cancelled!',
+                                text: data.message || 'Your request has been cancelled.',
+                                confirmButtonColor: '#f8b500'
+                            }).then(() => {
+                                window.location.href = "{% url 'my_custom_requests' %}";
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: data.error || 'Failed to cancel request',
+                                confirmButtonColor: '#f8b500'
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Something went wrong',
+                            confirmButtonColor: '#f8b500'
+                        });
+                    });
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

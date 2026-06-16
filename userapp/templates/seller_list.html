@@ -1,0 +1,188 @@
+{% extends 'usernav.html' %}
+{% load static %}
+
+{% block main %}
+<div class="container-fluid py-5" style="margin-top: 120px;">
+    <div class="container py-5">
+        <h1 class="text-center mb-5">Our Artisans</h1>
+        <p class="text-center text-muted mb-5">Connect with talented crochet artists for custom orders</p>
+        
+        <div class="row">
+            {% for seller in sellers %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card seller-card h-100">
+                    <div class="seller-image-container">
+                        {% if seller.sample_image %}
+                            <img src="{{ seller.sample_image.url }}" class="card-img-top seller-image" alt="{{ seller.shop_name }}">
+                        {% else %}
+                            <div class="card-img-top seller-image bg-light d-flex align-items-center justify-content-center">
+                                <i class="fas fa-store" style="font-size: 48px; color: #ccc;"></i>
+                            </div>
+                        {% endif %}
+                        {% if seller.customization %}
+                        <span class="customization-badge">
+                            <i class="fas fa-palette"></i> Custom Orders
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="card-body">
+                        <h5 class="card-title">{{ seller.shop_name }}</h5>
+                        
+                        <div class="seller-info">
+                            <p class="seller-bio">{{ seller.bio|truncatechars:100 }}</p>
+                            
+                            <div class="seller-contact">
+                                <p><i class="fas fa-phone"></i> {{ seller.phone }}</p>
+                                <p><i class="fas fa-map-marker-alt"></i> Location available</p>
+                            </div>
+                        </div>
+                        
+                        <div class="seller-stats">
+                            <span><i class="fas fa-box"></i> Products Available</span>
+                            <span><i class="fas fa-star"></i> 5.0 (12 reviews)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-white border-0 pb-3">
+                        <a href="{% url 'seller_detail' seller.id %}" class="btn btn-primary w-100">
+                            <i class="fas fa-store-alt"></i> Visit Shop
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="empty-state">
+                    <i class="fas fa-store"></i>
+                    <h3>No Artisans Found</h3>
+                    <p>Check back later for available artisans</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .seller-card {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+    }
+    
+    .seller-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    
+    .seller-image-container {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+    
+    .seller-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    
+    .seller-card:hover .seller-image {
+        transform: scale(1.1);
+    }
+    
+    .customization-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: linear-gradient(135deg, #f8b500, #ffd966);
+        color: white;
+        padding: 8px 15px;
+        border-radius: 25px;
+        font-size: 12px;
+        font-weight: 600;
+        box-shadow: 0 3px 10px rgba(248, 181, 0, 0.3);
+    }
+    
+    .customization-badge i {
+        margin-right: 5px;
+    }
+    
+    .seller-info {
+        margin: 15px 0;
+    }
+    
+    .seller-bio {
+        color: #666;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+    
+    .seller-contact p {
+        margin-bottom: 5px;
+        font-size: 13px;
+        color: #888;
+    }
+    
+    .seller-contact i {
+        width: 20px;
+        color: #f8b500;
+        margin-right: 5px;
+    }
+    
+    .seller-stats {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 0;
+        border-top: 1px solid #eee;
+        border-bottom: 1px solid #eee;
+        margin-bottom: 15px;
+        font-size: 13px;
+        color: #666;
+    }
+    
+    .seller-stats i {
+        color: #f8b500;
+        margin-right: 5px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #f8b500, #ffd966);
+        border: none;
+        border-radius: 25px;
+        padding: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(248, 181, 0, 0.4);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h3 {
+        color: #666;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #999;
+    }
+</style>
+{% endblock %}

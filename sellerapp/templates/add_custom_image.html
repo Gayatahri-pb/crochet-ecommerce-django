@@ -1,0 +1,263 @@
+{% extends 'sellerbase.html' %}
+{% load static %}
+
+{% block main %}
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'seller_custom_images' %}" class="btn btn-view">
+        <i class="fas fa-arrow-left"></i> Back to Gallery
+    </a>
+</div>
+
+<div class="welcome-banner">
+    <div class="welcome-text">
+        <h2>Add Custom Image</h2>
+        <p>Upload an image of your previous custom work</p>
+    </div>
+    <div class="banner-icon">
+        <i class="fas fa-plus-circle"></i>
+    </div>
+</div>
+
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3><i class="fas fa-upload"></i> Image Details</h3>
+    </div>
+    
+    <form method="POST" enctype="multipart/form-data" id="addImageForm">
+        {% csrf_token %}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+            <!-- Left Column - Image Upload -->
+            <div>
+                <div class="upload-area" id="uploadArea" style="border: 2px dashed var(--primary-color); border-radius: 10px; padding: 40px; text-align: center; cursor: pointer; transition: all 0.3s;">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: var(--primary-color); margin-bottom: 15px;"></i>
+                    <h3 style="margin-bottom: 10px;">Click to Upload Image</h3>
+                    <p style="color: var(--gray-dark); margin-bottom: 15px;">or drag and drop</p>
+                    <p style="font-size: 12px; color: var(--gray-dark);">Supported formats: JPG, PNG, GIF (Max size: 5MB)</p>
+                    <input type="file" id="imageInput" name="image" accept="image/*" style="display: none;" required>
+                </div>
+                
+                <!-- Image Preview -->
+                <div id="imagePreview" style="display: none; margin-top: 20px; text-align: center;">
+                    <img id="previewImg" src="#" alt="Preview" style="max-width: 100%; max-height: 300px; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,0.1);">
+                    <button type="button" class="btn btn-view" onclick="changeImage()" style="margin-top: 10px;">
+                        <i class="fas fa-sync"></i> Change Image
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Right Column - Description -->
+            <div>
+                <div style="margin-bottom: 20px;">
+                    <label for="description" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--dark-color);">
+                        Description <span style="color: #f44336;">*</span>
+                    </label>
+                    <textarea 
+                        id="description" 
+                        name="description" 
+                        rows="8" 
+                        required
+                        style="width: 100%; padding: 15px; border: 1px solid var(--gray-medium); border-radius: 8px; font-family: inherit; resize: vertical;"
+                        placeholder="Describe your custom product... e.g., 'Handmade crochet amigurumi doll - custom order for birthday gift'"
+                    ></textarea>
+                    <p style="font-size: 12px; color: var(--gray-dark); margin-top: 5px;">
+                        <i class="fas fa-info-circle"></i> 
+                        Provide details about the product to help customers understand your work
+                    </p>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 16px;">
+                        <i class="fas fa-upload"></i> Upload Image
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Tips Section -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3><i class="fas fa-lightbulb"></i> Tips for Great Product Images</h3>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+        <div style="text-align: center; padding: 20px;">
+            <div style="width: 50px; height: 50px; background-color: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                <i class="fas fa-camera" style="color: var(--primary-color); font-size: 24px;"></i>
+            </div>
+            <h4 style="margin-bottom: 10px;">Good Lighting</h4>
+            <p style="color: var(--gray-dark); font-size: 14px;">Use natural light or bright lighting to show details clearly</p>
+        </div>
+        
+        <div style="text-align: center; padding: 20px;">
+            <div style="width: 50px; height: 50px; background-color: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                <i class="fas fa-fill-drip" style="color: var(--primary-color); font-size: 24px;"></i>
+            </div>
+            <h4 style="margin-bottom: 10px;">Clean Background</h4>
+            <p style="color: var(--gray-dark); font-size: 14px;">Use a plain, neutral background to make your product stand out</p>
+        </div>
+        
+        <div style="text-align: center; padding: 20px;">
+            <div style="width: 50px; height: 50px; background-color: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                <i class="fas fa-ruler" style="color: var(--primary-color); font-size: 24px;"></i>
+            </div>
+            <h4 style="margin-bottom: 10px;">Show Scale</h4>
+            <p style="color: var(--gray-dark); font-size: 14px;">Include something for scale to show the actual size</p>
+        </div>
+        
+        <div style="text-align: center; padding: 20px;">
+            <div style="width: 50px; height: 50px; background-color: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
+                <i class="fas fa-highlighter" style="color: var(--primary-color); font-size: 24px;"></i>
+            </div>
+            <h4 style="margin-bottom: 10px;">Detailed Description</h4>
+            <p style="color: var(--gray-dark); font-size: 14px;">Describe materials, size, and any special features</p>
+        </div>
+    </div>
+</div>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    
+    // Click on upload area
+    uploadArea.addEventListener('click', function() {
+        imageInput.click();
+    });
+    
+    // Drag and drop
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.style.borderColor = 'var(--primary-dark)';
+        this.style.backgroundColor = 'rgba(106, 168, 155, 0.1)';
+    });
+    
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.style.borderColor = 'var(--primary-color)';
+        this.style.backgroundColor = 'transparent';
+    });
+    
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.style.borderColor = 'var(--primary-color)';
+        this.style.backgroundColor = 'transparent';
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            imageInput.files = files;
+            previewImage(files[0]);
+        }
+    });
+    
+    // File input change
+    imageInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            previewImage(this.files[0]);
+        }
+    });
+    
+    function previewImage(file) {
+        // Check file size (5MB limit)
+        if (file.size > 5 * 1024 * 1024) {
+            Swal.fire({
+                icon: 'error',
+                title: 'File Too Large',
+                text: 'Please select an image under 5MB',
+                confirmButtonColor: '#6aa89b'
+            });
+            imageInput.value = '';
+            return;
+        }
+        
+        // Check file type
+        if (!file.type.startsWith('image/')) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Invalid File',
+                text: 'Please select an image file (JPG, PNG, GIF)',
+                confirmButtonColor: '#6aa89b'
+            });
+            imageInput.value = '';
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            uploadArea.style.display = 'none';
+            imagePreview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+    }
+    
+    // Form submission
+    const form = document.getElementById('addImageForm');
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const description = document.getElementById('description').value.trim();
+        const image = imageInput.files[0];
+        
+        if (!description) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Description Required',
+                text: 'Please provide a description for your product',
+                confirmButtonColor: '#6aa89b'
+            });
+            return;
+        }
+        
+        if (!image) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Image Required',
+                text: 'Please select an image to upload',
+                confirmButtonColor: '#6aa89b'
+            });
+            return;
+        }
+        
+        // Show loading
+        Swal.fire({
+            title: 'Uploading...',
+            text: 'Please wait',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+        
+        // Submit form
+        this.submit();
+    });
+});
+
+function changeImage() {
+    document.getElementById('uploadArea').style.display = 'block';
+    document.getElementById('imagePreview').style.display = 'none';
+    document.getElementById('imageInput').value = '';
+}
+</script>
+
+<style>
+    .upload-area:hover {
+        border-color: var(--primary-dark) !important;
+        background-color: rgba(106, 168, 155, 0.1) !important;
+    }
+    
+    textarea:focus {
+        outline: none;
+        border-color: var(--primary-color) !important;
+        box-shadow: 0 0 0 3px rgba(106, 168, 155, 0.1);
+    }
+</style>
+{% endblock %}

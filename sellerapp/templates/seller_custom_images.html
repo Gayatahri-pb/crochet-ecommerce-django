@@ -1,0 +1,293 @@
+{% extends 'sellerbase.html' %}
+{% load static %}
+
+{% block main %}
+<!-- Welcome Banner -->
+<div class="welcome-banner">
+    <div class="welcome-text">
+        <h2>My Custom Products</h2>
+        <p>Showcase your previous custom work to attract customers</p>
+    </div>
+    <div class="banner-icon">
+        <i class="fas fa-palette"></i>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: var(--purple-color);">
+            <i class="fas fa-images"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_images }}</h3>
+            <p>Total Images</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: var(--primary-color);">
+            <i class="fas fa-plus-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>
+                <a href="{% url 'add_custom_image' %}" style="color: var(--primary-color); text-decoration: none;">
+                    Add New
+                </a>
+            </h3>
+            <p>Click to add</p>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions-grid" style="margin-bottom: 30px;">
+    <div class="action-card" onclick="window.location.href='{% url 'add_custom_image' %}'">
+        <div class="action-icon">
+            <i class="fas fa-plus"></i>
+        </div>
+        <div class="action-title">Add New Image</div>
+        <div class="action-desc">Upload a new custom product image</div>
+    </div>
+</div>
+
+<!-- Custom Images Grid -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3><i class="fas fa-palette"></i> My Custom Products Gallery</h3>
+    </div>
+    
+    {% if custom_images %}
+    <div class="products-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+        {% for image in custom_images %}
+        <div class="product-card" id="image-{{ image.id }}">
+            <div style="position: relative;">
+                {% if image.images_path %}
+                <img src="{{ image.images_path.url }}" alt="Custom Product" class="product-image" style="height: 200px; width: 100%; object-fit: cover;">
+                {% else %}
+                <div class="product-image" style="height: 200px; background-color: var(--primary-light); display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-image" style="font-size: 48px; color: var(--primary-color); opacity: 0.5;"></i>
+                </div>
+                {% endif %}
+                
+                <!-- Delete button -->
+                <button class="delete-btn" onclick="deleteImage({{ image.id }})" style="position: absolute; top: 10px; right: 10px; background-color: rgba(244, 67, 54, 0.9); color: white; border: none; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+            
+            <div class="product-info">
+                <p class="product-description" style="color: var(--dark-color); line-height: 1.6; margin-bottom: 10px;">
+                    {{ image.description }}
+                </p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if custom_images.has_other_pages %}
+    <div style="margin-top: 30px; text-align: center;">
+        <div style="display: inline-flex; gap: 5px;">
+            {% if custom_images.has_previous %}
+                <a href="?page={{ custom_images.previous_page_number }}" class="btn btn-view" style="padding: 8px 15px;">Previous</a>
+            {% endif %}
+            
+            {% for num in custom_images.paginator.page_range %}
+                {% if custom_images.number == num %}
+                    <span style="padding: 8px 15px; background-color: var(--primary-color); color: white; border-radius: 6px;">{{ num }}</span>
+                {% else %}
+                    <a href="?page={{ num }}" style="padding: 8px 15px; border: 1px solid var(--gray-medium); border-radius: 6px; text-decoration: none; color: var(--dark-color);">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if custom_images.has_next %}
+                <a href="?page={{ custom_images.next_page_number }}" class="btn btn-view" style="padding: 8px 15px;">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-images"></i>
+        <h3 style="margin-bottom: 10px;">No Custom Images Yet</h3>
+        <p style="margin-bottom: 20px;">Start showcasing your custom work by adding your first image!</p>
+        <a href="{% url 'add_custom_image' %}" class="btn btn-primary" style="display: inline-block; padding: 12px 30px;">
+            <i class="fas fa-plus"></i> Add Your First Image
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+function deleteImage(imageId) {
+    Swal.fire({
+        title: 'Delete Image?',
+        text: 'Are you sure you want to delete this image? This action cannot be undone.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6aa89b',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Show loading
+            Swal.fire({
+                title: 'Deleting...',
+                text: 'Please wait',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            // Get CSRF token
+            const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            
+            fetch(`/delete-custom-image/${imageId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Remove the image card with animation
+                    const imageCard = document.getElementById(`image-${imageId}`);
+                    imageCard.style.animation = 'fadeOut 0.3s ease';
+                    
+                    setTimeout(() => {
+                        imageCard.remove();
+                        
+                        // Check if there are no more images
+                        const remainingImages = document.querySelectorAll('[id^="image-"]');
+                        if (remainingImages.length === 0) {
+                            location.reload();
+                        }
+                    }, 300);
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Deleted!',
+                        text: 'Image has been deleted.',
+                        showConfirmButton: false,
+                        timer: 1500
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.error || 'Failed to delete image',
+                        confirmButtonColor: '#6aa89b'
+                    });
+                }
+            })
+            .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Something went wrong',
+                    confirmButtonColor: '#6aa89b'
+                });
+            });
+        }
+    });
+}
+
+// Add hover effect for delete buttons
+document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.1)';
+        this.style.backgroundColor = '#f44336';
+    });
+    
+    btn.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+        this.style.backgroundColor = 'rgba(244, 67, 54, 0.9)';
+    });
+});
+</script>
+
+<style>
+    .product-card {
+        position: relative;
+        transition: transform 0.3s, box-shadow 0.3s;
+        border: 1px solid var(--gray-medium);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .product-description {
+        font-size: 14px;
+        max-height: 100px;
+        overflow-y: auto;
+        padding-right: 5px;
+    }
+    
+    .product-description::-webkit-scrollbar {
+        width: 4px;
+    }
+    
+    .product-description::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    
+    .product-description::-webkit-scrollbar-thumb {
+        background: var(--primary-color);
+        border-radius: 2px;
+    }
+    
+    .delete-btn {
+        transition: all 0.3s;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+    
+    .delete-btn:hover {
+        box-shadow: 0 4px 8px rgba(244, 67, 54, 0.4);
+    }
+    
+    @keyframes fadeOut {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+    }
+    
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+        background-color: var(--primary-light);
+        border-radius: 10px;
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: var(--primary-color);
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+    
+    .stat-card a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<!-- CSRF Token for AJAX requests -->
+{% csrf_token %}
+{% endblock %}

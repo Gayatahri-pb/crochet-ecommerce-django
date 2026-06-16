@@ -1,0 +1,420 @@
+{% extends 'usernav.html' %}
+{% load static %}
+
+{% block main %}
+<div class="container-fluid py-5" style="margin-top: 120px;">
+    <div class="container py-5">
+        <h1 class="text-center mb-5">Shopping Cart</h1>
+        
+        {% if cart_items %}
+        <div class="row">
+            <div class="col-lg-8">
+                {% for item in cart_items %}
+                <div class="card mb-3" id="cart-item-{{ item.id }}">
+                    <div class="row g-0">
+                        <div class="col-md-3">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" class="img-fluid rounded-start" alt="{{ item.product.product_name }}" style="height: 150px; object-fit: cover; width: 100%;">
+                            {% else %}
+                                <img src="{% static 'indexstyle/images/item-1.jpg' %}" class="img-fluid rounded-start" alt="Product" style="height: 150px; object-fit: cover; width: 100%;">
+                            {% endif %}
+                        </div>
+                        <div class="col-md-9">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h5 class="card-title">{{ item.product.product_name }}</h5>
+                                    <h5 class="text-primary item-total">${{ item.product.price|floatformat:2 }}</h5>
+                                </div>
+                                <p class="card-text text-muted">{{ item.product.description|truncatechars:100 }}</p>
+                                
+                                {% if item.price_changed %}
+                                <p class="text-warning small">
+                                    <i class="fas fa-info-circle"></i> Price updated from ${{ item.price|floatformat:2 }} to ${{ item.current_price|floatformat:2 }}
+                                </p>
+                                {% endif %}
+                                
+                                {% if not item.available %}
+                                <p class="text-danger small">
+                                    <i class="fas fa-exclamation-circle"></i> Only {{ item.product.stock }} items available
+                                </p>
+                                {% endif %}
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="input-group quantity-selector" style="width: 120px;">
+                                        <button class="btn btn-sm btn-outline-secondary update-cart" data-action="decrease" data-id="{{ item.id }}" {% if item.quantity <= 1 %}disabled{% endif %}>
+                                            <i class="fa fa-minus"></i>
+                                        </button>
+                                        <input type="text" class="form-control form-control-sm text-center quantity-input" value="{{ item.quantity }}" readonly>
+                                        <button class="btn btn-sm btn-outline-secondary update-cart" data-action="increase" data-id="{{ item.id }}" {% if item.quantity >= item.product.stock %}disabled{% endif %}>
+                                            <i class="fa fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-danger remove-item" data-id="{{ item.id }}">
+                                            <i class="fa fa-trash"></i> Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Order Summary</h5>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal ({{ cart_items|length }} items)</span>
+                            <span class="fw-bold" id="subtotal">${{ subtotal|floatformat:2 }}</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping</span>
+                            <span class="fw-bold" id="shipping">
+                                {% if shipping > 0 %}
+                                    ${{ shipping|floatformat:2 }}
+                                {% else %}
+                                    Free
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-3">
+                            <span>Tax (5%)</span>
+                            <span class="fw-bold" id="tax">${{ tax|floatformat:2 }}</span>
+                        </div>
+                        
+                        <hr>
+                        
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="h5">Total</span>
+                            <span class="h5 text-primary" id="grand-total">${{ grand_total|floatformat:2 }}</span>
+                        </div>
+                        
+                        {% if shipping == 0 %}
+                        <p class="text-success small mb-3">
+                            <i class="fas fa-truck"></i> You've got free shipping!
+                        </p>
+                        {% else %}
+                        <p class="text-muted small mb-3" id="shipping-message">
+                            Add ${{ free_shipping_threshold|floatformat:2 }} more for free shipping
+                        </p>
+                        {% endif %}
+                        
+                        <a href="{% url 'checkout' %}" class="btn btn-primary w-100 py-3 mb-2">
+    <i class="fas fa-credit-card me-2"></i>Proceed to Checkout
+</a>
+                                                
+                        <a href="{% url 'userhome' %}" class="btn btn-outline-secondary w-100">
+                            Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+            <h3>Your cart is empty</h3>
+            <p class="text-muted">Looks like you haven't added anything to your cart yet</p>
+            <a href="{% url 'userhome' %}" class="btn btn-primary mt-3">
+                Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    .quantity-selector {
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        overflow: hidden;
+        display: inline-flex;
+    }
+    
+    .quantity-selector button {
+        border: none;
+        background: #f8f9fa;
+        padding: 8px 12px;
+        transition: all 0.3s ease;
+    }
+    
+    .quantity-selector button:hover:not(:disabled) {
+        background: #f8b500 !important;
+        color: white !important;
+    }
+    
+    .quantity-selector button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    .quantity-selector input {
+        border: none;
+        background: white;
+        font-weight: 600;
+        width: 50px;
+        text-align: center;
+    }
+    
+    .card {
+        border: 1px solid rgba(0,0,0,0.08);
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+    }
+    
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .btn-outline-danger:hover i {
+        color: white !important;
+    }
+    
+    .text-primary {
+        color: #f8b500 !important;
+    }
+    
+    .btn-primary {
+        background-color: #f8b500;
+        border-color: #f8b500;
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background-color: #e0a000;
+        border-color: #e0a000;
+    }
+    
+    .btn-outline-secondary {
+        border-color: #dee2e6;
+    }
+    
+    .btn-outline-secondary:hover {
+        background-color: #f8b500;
+        border-color: #f8b500;
+        color: white;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Function to show SweetAlert notifications
+        function showNotification(message, type) {
+            Swal.fire({
+                icon: type,
+                title: type === 'success' ? 'Success' : 'Error',
+                text: message,
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+        }
+
+        // Function to update cart summary
+        function updateCartSummary(data) {
+            document.getElementById('subtotal').textContent = '$' + (data.subtotal || 0).toFixed(2);
+            document.getElementById('shipping').textContent = data.shipping > 0 ? '$' + data.shipping.toFixed(2) : 'Free';
+            document.getElementById('tax').textContent = '$' + (data.tax || 0).toFixed(2);
+            document.getElementById('grand-total').textContent = '$' + (data.grand_total || 0).toFixed(2);
+            
+            const shippingMsgEl = document.getElementById('shipping-message');
+            if (shippingMsgEl) {
+                if (data.shipping > 0) {
+                    shippingMsgEl.innerHTML = `Add $${(data.shipping_threshold || 0).toFixed(2)} more for free shipping`;
+                    shippingMsgEl.className = 'text-muted small mb-3';
+                } else {
+                    shippingMsgEl.innerHTML = '<i class="fas fa-truck"></i> You\'ve got free shipping!';
+                    shippingMsgEl.className = 'text-success small mb-3';
+                }
+            }
+        }
+
+        // Update cart quantity
+        document.querySelectorAll('.update-cart').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const cartId = this.dataset.id;
+                const action = this.dataset.action;
+                
+                // Disable button during processing
+                this.disabled = true;
+                const originalHtml = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                
+                // Get current quantity
+                const cartItem = document.getElementById(`cart-item-${cartId}`);
+                const quantityInput = cartItem.querySelector('.quantity-input');
+                let currentQty = parseInt(quantityInput.value);
+                
+                let newQty = currentQty;
+                if (action === 'increase') {
+                    newQty = currentQty + 1;
+                } else if (action === 'decrease') {
+                    newQty = currentQty - 1;
+                }
+                
+                fetch(`/update-cart/${cartId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        'action': action,
+                        'quantity': newQty
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    this.disabled = false;
+                    this.innerHTML = originalHtml;
+                    
+                    if (data.success) {
+                        // Update quantity display
+                        quantityInput.value = data.new_quantity;
+                        
+                        // Update item total
+                        const itemTotal = cartItem.querySelector('.item-total');
+                        if (itemTotal && data.item_total) {
+                            itemTotal.textContent = '$' + data.item_total.toFixed(2);
+                        }
+                        
+                        // Update button states
+                        const decreaseBtn = cartItem.querySelector('[data-action="decrease"]');
+                        const increaseBtn = cartItem.querySelector('[data-action="increase"]');
+                        
+                        if (decreaseBtn) {
+                            decreaseBtn.disabled = data.new_quantity <= 1;
+                        }
+                        if (increaseBtn) {
+                            increaseBtn.disabled = data.new_quantity >= data.max_stock;
+                        }
+                        
+                        // Update cart summary
+                        updateCartSummary(data);
+                        
+                        showNotification(data.message || 'Cart updated successfully', 'success');
+                    } else {
+                        showNotification(data.error || 'Failed to update cart', 'error');
+                    }
+                })
+                .catch(error => {
+                    this.disabled = false;
+                    this.innerHTML = originalHtml;
+                    showNotification('Error updating cart. Please try again.', 'error');
+                    console.error('Error:', error);
+                });
+            });
+        });
+        
+        // Remove item
+        document.querySelectorAll('.remove-item').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const cartId = this.dataset.id;
+                
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You want to remove this item from your cart?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#f8b500',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Yes, remove it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const originalHtml = this.innerHTML;
+                        this.disabled = true;
+                        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Removing...';
+                        
+                        fetch(`/update-cart/${cartId}/`, {
+                            method: 'POST',
+                            headers: {
+                                'X-CSRFToken': '{{ csrf_token }}',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Content-Type': 'application/x-www-form-urlencoded',
+                            },
+                            body: new URLSearchParams({ 'action': 'remove' })
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                const cartItem = document.getElementById(`cart-item-${cartId}`);
+                                cartItem.style.animation = 'fadeOut 0.3s ease';
+                                
+                                setTimeout(() => {
+                                    cartItem.remove();
+                                    
+                                    const remainingItems = document.querySelectorAll('[id^="cart-item-"]');
+                                    if (remainingItems.length === 0) {
+                                        location.reload();
+                                    } else {
+                                        updateCartSummary(data);
+                                    }
+                                    
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Removed!',
+                                        text: 'Item has been removed from your cart.',
+                                        showConfirmButton: false,
+                                        timer: 1500
+                                    });
+                                }, 300);
+                            } else {
+                                this.disabled = false;
+                                this.innerHTML = originalHtml;
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: data.error || 'Failed to remove item'
+                                });
+                            }
+                        })
+                        .catch(error => {
+                            this.disabled = false;
+                            this.innerHTML = originalHtml;
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Error removing item'
+                            });
+                            console.error('Error:', error);
+                        });
+                    }
+                });
+            });
+        });
+    });
+
+    // Add animation styles
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-20px); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

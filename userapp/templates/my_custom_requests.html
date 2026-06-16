@@ -1,0 +1,379 @@
+{% extends 'usernav.html' %}
+{% load static %}
+
+{% block main %}
+<div class="container-fluid py-5" style="margin-top: 120px;">
+    <div class="container py-5">
+        <h1 class="text-center mb-5">My Custom Requests</h1>
+        
+        {% if custom_requests %}
+        <div class="row">
+            {% for request in custom_requests %}
+            <div class="col-md-6 mb-4">
+                <div class="card request-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="card-title">
+                                <i class="fas fa-store me-2"></i>{{ request.sellerid.shop_name }}
+                            </h5>
+                            <div class="text-end">
+                                <span class="status-badge status-{{ request.status }}">
+                                    {{ request.status|title }}
+                                </span>
+                                {% if request.paymentstatus == 'paid' %}
+                                <br>
+                                <span class="status-badge payment-paid mt-1">
+                                    <i class="fas fa-check"></i> Paid
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <p class="request-details">{{ request.details|truncatechars:150 }}</p>
+                        
+                        {% if request.photo %}
+                        <div class="mb-3">
+                            <img src="{{ request.photo.url }}" alt="Reference" class="reference-img">
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Delivery Address Summary -->
+                        {% if request.deliveryaddress %}
+                        <div class="delivery-address mb-2 p-2 bg-light rounded">
+                            <small class="text-muted">
+                                <i class="fas fa-map-marker-alt"></i> 
+                                {{ request.deliveryaddress.place }}, {{ request.deliveryaddress.city }}
+                            </small>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Delivery Date -->
+                        {% if request.deliverydate_at %}
+                        <div class="delivery-date mb-2">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar-check"></i> 
+                                Delivery by: {{ request.deliverydate_at|date:"M d, Y" }}
+                            </small>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- Amount -->
+                        {% if request.amount > 0 %}
+                        <div class="amount mb-2">
+                            <strong class="text-primary">Amount: ${{ request.amount|floatformat:2 }}</strong>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="request-meta">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar"></i> 
+                                {{ request.created_at|date:"M d, Y" }}
+                            </small>
+                        </div>
+                        
+                        <div class="request-actions mt-3">
+                            <a href="{% url 'custom_request_details' request.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                            {% if request.status == 'requested' or request.status == 'pending' %}
+                            <button class="btn btn-sm btn-outline-danger cancel-request" data-request-id="{{ request.id }}">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            {% endif %}
+                            {% if request.status == 'accepted' and request.paymentstatus == 'pending' %}
+                            <a href="{% url 'make_payment' request.id %}" class="btn btn-sm btn-success">
+                                <i class="fas fa-credit-card"></i> Pay Now
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if custom_requests.has_other_pages %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <nav aria-label="Custom requests pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if custom_requests.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ custom_requests.previous_page_number }}" style="color: #f8b500;">Previous</a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for num in custom_requests.paginator.page_range %}
+                            {% if custom_requests.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link" style="background-color: #f8b500; border-color: #f8b500;">{{ num }}</span>
+                            </li>
+                            {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}" style="color: #f8b500;">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if custom_requests.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ custom_requests.next_page_number }}" style="color: #f8b500;">Next</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-pencil-alt"></i>
+            <h3>No Custom Requests</h3>
+            <p>You haven't sent any custom requests yet</p>
+            <a href="{% url 'seller_list' %}" class="btn btn-primary mt-3">
+                Browse Artisans
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- CSRF Token for AJAX -->
+{% csrf_token %}
+
+<style>
+    .request-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        transition: transform 0.3s ease;
+        height: 100%;
+    }
+    
+    .request-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .status-badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .status-requested {
+        background: #fff3e0;
+        color: #f57c00;
+    }
+    
+    .status-accepted {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+    
+    .status-in_progress {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .status-completed {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .status-cancelled {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+    
+    .status-rejected {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+    
+    .payment-paid {
+        background: #e8f5e9;
+        color: #388e3c;
+        font-size: 11px;
+    }
+    
+    .request-details {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+    
+    .reference-img {
+        max-width: 100%;
+        max-height: 150px;
+        border-radius: 8px;
+        border: 1px solid #eee;
+    }
+    
+    .delivery-address {
+        border-left: 3px solid #f8b500;
+        font-size: 13px;
+    }
+    
+    .request-meta {
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+    }
+    
+    .request-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    
+    .btn-outline-primary {
+        color: #f8b500;
+        border-color: #f8b500;
+    }
+    
+    .btn-outline-primary:hover {
+        background-color: #f8b500;
+        border-color: #f8b500;
+        color: white;
+    }
+    
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        border-color: #dc3545;
+        color: white;
+    }
+    
+    .btn-success {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+    
+    .btn-success:hover {
+        background-color: #218838;
+        border-color: #218838;
+    }
+    
+    .btn-primary {
+        background: #f8b500;
+        border: none;
+    }
+    
+    .btn-primary:hover {
+        background: #e0a000;
+    }
+    
+    .text-primary {
+        color: #f8b500 !important;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h3 {
+        color: #666;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #999;
+    }
+    
+    .pagination .page-link {
+        color: #f8b500;
+    }
+    
+    .pagination .page-item.active .page-link {
+        background-color: #f8b500;
+        border-color: #f8b500;
+        color: white;
+    }
+</style>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Cancel request buttons
+    document.querySelectorAll('.cancel-request').forEach(button => {
+        button.addEventListener('click', function() {
+            const requestId = this.dataset.requestId;
+            
+            Swal.fire({
+                title: 'Cancel Request?',
+                text: 'Are you sure you want to cancel this custom request? This action cannot be undone.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, cancel it',
+                cancelButtonText: 'No, keep it'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Show loading
+                    Swal.fire({
+                        title: 'Cancelling...',
+                        text: 'Please wait',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                    
+                    // Get CSRF token
+                    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                    
+                    fetch(`/cancel-custom-request/${requestId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrftoken,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Cancelled!',
+                                text: data.message || 'Your request has been cancelled.',
+                                confirmButtonColor: '#f8b500'
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: data.error || 'Failed to cancel request',
+                                confirmButtonColor: '#f8b500'
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Something went wrong',
+                            confirmButtonColor: '#f8b500'
+                        });
+                    });
+                }
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

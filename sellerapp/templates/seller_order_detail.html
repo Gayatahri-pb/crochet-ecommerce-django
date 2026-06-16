@@ -1,0 +1,379 @@
+{% extends 'sellerbase.html' %}
+{% load static %}
+
+{% block main %}
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'seller_orders' %}" class="btn btn-view">
+        <i class="fas fa-arrow-left"></i> Back to Orders
+    </a>
+</div>
+
+<div class="welcome-banner" style="margin-bottom: 20px;">
+    <div class="welcome-text">
+        <h2>Order #{{ order_item.ordermaster.id }} - {{ order_item.product.product_name }}</h2>
+        <p>Order Details and Management</p>
+    </div>
+    <div class="banner-icon">
+        <i class="fas fa-box"></i>
+    </div>
+</div>
+
+<div class="row" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+    <!-- Left Column - Order Details -->
+    <div>
+        <!-- Product Details -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h3><i class="fas fa-box"></i> Product Details</h3>
+            </div>
+            <div style="display: flex; gap: 20px;">
+                {% if order_item.product.image %}
+                <img src="{{ order_item.product.image.url }}" alt="{{ order_item.product.product_name }}" style="width: 150px; height: 150px; object-fit: cover; border-radius: 10px;">
+                {% endif %}
+                <div style="flex: 1;">
+                    <h4 style="margin-bottom: 10px;">{{ order_item.product.product_name }}</h4>
+                    <p style="color: var(--gray-dark); margin-bottom: 10px;">{{ order_item.product.description|truncatechars:200 }}</p>
+                    <table style="width: 100%;">
+                        <tr>
+                            <td style="padding: 5px 0;"><strong>Price per item:</strong></td>
+                            <td>${{ order_item.product.price|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 5px 0;"><strong>Quantity ordered:</strong></td>
+                            <td>{{ order_item.quantity }}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 5px 0;"><strong>Item total:</strong></td>
+                            <td><strong style="color: var(--primary-color);">${{ order_item.itemprice|floatformat:2 }}</strong></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 5px 0;"><strong>Current stock:</strong></td>
+                            <td>{{ order_item.product.stock }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Customer Details -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h3><i class="fas fa-user"></i> Customer Details</h3>
+            </div>
+            <table style="width: 100%;">
+                <tr>
+                    <td style="padding: 10px 0;"><strong>Name:</strong></td>
+                    <td>{{ order_item.ordermaster.customer.firstname }} {{ order_item.ordermaster.customer.lastname }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px 0;"><strong>Phone:</strong></td>
+                    <td>{{ order_item.ordermaster.customer.phone }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px 0;"><strong>Email:</strong></td>
+                    <td>{{ order_item.ordermaster.customer.login_id.email }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- Delivery Address -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h3><i class="fas fa-map-marker-alt"></i> Delivery Address</h3>
+            </div>
+            <p><strong>{{ order_item.ordermaster.deliveryaddress.house_name_number }}</strong></p>
+            <p>{{ order_item.ordermaster.deliveryaddress.place }}, {{ order_item.ordermaster.deliveryaddress.city }}</p>
+            <p>{{ order_item.ordermaster.deliveryaddress.district }} - {{ order_item.ordermaster.deliveryaddress.pin }}</p>
+            <p><i class="fas fa-phone"></i> {{ order_item.ordermaster.deliveryaddress.contact_number }}</p>
+        </div>
+    </div>
+    
+    <!-- Right Column - Order Management -->
+    <div>
+        <!-- Order Status -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h3><i class="fas fa-truck"></i> Order Status</h3>
+            </div>
+            
+            <div style="text-align: center; margin-bottom: 20px;">
+                <span class="status-badge status-{{ order_item.status }}" style="font-size: 16px; padding: 10px 20px;">
+                    {{ order_item.status|title }}
+                </span>
+            </div>
+            
+            {% if order_item.status != 'delivered' and order_item.status != 'cancelled' %}
+            <div style="margin-top: 20px;">
+                <h4 style="margin-bottom: 15px;">Update Status</h4>
+                <select id="statusSelect" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid var(--gray-medium); border-radius: 6px;">
+                    <option value="pending" {% if order_item.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="shipped" {% if order_item.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                    <option value="delivered" {% if order_item.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                </select>
+                
+                <button class="btn btn-primary" style="width: 100%;" onclick="updateStatus()">
+                    Update Status
+                </button>
+                
+                {% if order_item.status == 'pending' %}
+                <button class="btn" style="width: 100%; margin-top: 10px; background-color: #ffebee; color: #d32f2f; border: 1px solid #ffcdd2;" onclick="cancelOrder()">
+                    <i class="fas fa-times"></i> Cancel Order
+                </button>
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% if order_item.status == 'cancelled' %}
+            <div class="empty-state">
+                <i class="fas fa-times-circle" style="color: #d32f2f;"></i>
+                <p>This order has been cancelled</p>
+            </div>
+            {% endif %}
+            
+            {% if order_item.status == 'delivered' %}
+            <div class="empty-state">
+                <i class="fas fa-check-circle" style="color: #388e3c;"></i>
+                <p>Order delivered successfully</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Payment Details -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h3><i class="fas fa-credit-card"></i> Payment Details</h3>
+            </div>
+            
+            {% if payment %}
+            <table style="width: 100%;">
+                <tr>
+                    <td style="padding: 5px 0;"><strong>Method:</strong></td>
+                    <td>{{ payment.payment_method|title }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0;"><strong>Status:</strong></td>
+                    <td>
+                        <span class="status-badge payment-{{ payment.payment_status }}">
+                            {{ payment.payment_status|title }}
+                        </span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0;"><strong>Date:</strong></td>
+                    <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                </tr>
+            </table>
+            {% else %}
+            <p class="text-muted">No payment details available</p>
+            {% endif %}
+        </div>
+        
+        <!-- Order Summary -->
+        <div class="dashboard-section">
+            <div class="section-header">
+                <h3><i class="fas fa-receipt"></i> Order Summary</h3>
+            </div>
+            
+            <table style="width: 100%;">
+                <tr>
+                    <td style="padding: 5px 0;">Order Date:</td>
+                    <td style="text-align: right;">{{ order_item.ordermaster.created_at|date:"M d, Y" }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0;">Item Total:</td>
+                    <td style="text-align: right;">${{ order_item.itemprice|floatformat:2 }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 5px 0;">Order Total:</td>
+                    <td style="text-align: right; font-weight: bold; color: var(--primary-color);">${{ order_item.ordermaster.totalamount|floatformat:2 }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+function updateStatus() {
+    const newStatus = document.getElementById('statusSelect').value;
+    const orderItemId = {{ order_item.id }};
+    
+    Swal.fire({
+        title: 'Update Status?',
+        text: `Are you sure you want to change status to ${newStatus}?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#6aa89b',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, update it!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Show loading
+            Swal.fire({
+                title: 'Updating...',
+                text: 'Please wait',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('status', newStatus);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            
+            fetch(`/update-order-status/${orderItemId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Updated!',
+                        text: data.message,
+                        confirmButtonColor: '#6aa89b'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.error,
+                        confirmButtonColor: '#6aa89b'
+                    });
+                }
+            })
+            .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Something went wrong',
+                    confirmButtonColor: '#6aa89b'
+                });
+            });
+        }
+    });
+}
+
+function cancelOrder() {
+    const orderItemId = {{ order_item.id }};
+    
+    Swal.fire({
+        title: 'Cancel Order?',
+        text: 'Are you sure you want to cancel this order? Stock will be restored.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6aa89b',
+        confirmButtonText: 'Yes, cancel it!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Show loading
+            Swal.fire({
+                title: 'Cancelling...',
+                text: 'Please wait',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('status', 'cancelled');
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            
+            fetch(`/update-order-status/${orderItemId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Cancelled!',
+                        text: 'Order has been cancelled',
+                        confirmButtonColor: '#6aa89b'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.error,
+                        confirmButtonColor: '#6aa89b'
+                    });
+                }
+            })
+            .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Something went wrong',
+                    confirmButtonColor: '#6aa89b'
+                });
+            });
+        }
+    });
+}
+</script>
+
+<style>
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .status-pending {
+        background-color: #fff3e0;
+        color: #f57c00;
+    }
+    
+    .status-shipped {
+        background-color: #e3f2fd;
+        color: #1976d2;
+    }
+    
+    .status-delivered {
+        background-color: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .status-cancelled {
+        background-color: #ffebee;
+        color: #d32f2f;
+    }
+    
+    .payment-paid {
+        background-color: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .payment-pending {
+        background-color: #fff8e1;
+        color: #f57c00;
+    }
+    
+    .payment-failed {
+        background-color: #ffebee;
+        color: #d32f2f;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,302 @@
+{% extends 'sellerbase.html' %}
+{% load static %}
+
+{% block main %}
+<!-- Welcome Banner -->
+<div class="welcome-banner">
+    <div class="welcome-text">
+        <h2>Custom Requests</h2>
+        <p>Manage custom orders from customers</p>
+    </div>
+    <div class="banner-icon">
+        <i class="fas fa-pencil-alt"></i>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: var(--primary-color);">
+            <i class="fas fa-clipboard-list"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_requests }}</h3>
+            <p>Total Requests</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: #f57c00;">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ pending_requests }}</h3>
+            <p>Pending</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: #1976d2;">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ accepted_requests }}</h3>
+            <p>Accepted</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: #388e3c;">
+            <i class="fas fa-check-double"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ completed_requests }}</h3>
+            <p>Completed</p>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Requests Section -->
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3><i class="fas fa-clipboard-list"></i> Custom Requests</h3>
+        <div class="filter-options">
+            <select id="statusFilter" onchange="filterRequests()" style="padding: 8px 15px; border-radius: 6px; border: 1px solid var(--gray-medium);">
+                <option value="all" {% if status_filter == 'all' or not status_filter %}selected{% endif %}>All Requests</option>
+                <option value="requested" {% if status_filter == 'requested' %}selected{% endif %}>Pending</option>
+                <option value="accepted" {% if status_filter == 'accepted' %}selected{% endif %}>Accepted</option>
+                <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+    </div>
+    
+    {% if custom_requests %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Details</th>
+                    <th>Delivery Date</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for request in custom_requests %}
+                <tr>
+                    <td>#{{ request.id }}</td>
+                    <td>
+                        <strong>{{ request.customer.firstname }} {{ request.customer.lastname }}</strong><br>
+                        <small class="text-muted">{{ request.customer.phone }}</small>
+                    </td>
+                    <td>
+                        {{ request.details|truncatechars:50 }}
+                    </td>
+                    <td>
+                        {% if request.deliverydate_at %}
+                            {{ request.deliverydate_at|date:"M d, Y" }}
+                        {% else %}
+                            <span class="text-muted">Not set</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if request.amount > 0 %}
+                            ${{ request.amount|floatformat:2 }}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="status-badge status-{{ request.status }}">
+                            {{ request.status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge payment-{{ request.paymentstatus }}">
+                            {{ request.paymentstatus|title }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{% url 'seller_custom_request_detail' request.id %}" class="btn btn-view btn-sm">
+                            <i class="fas fa-eye"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Pagination -->
+    {% if custom_requests.has_other_pages %}
+    <div style="margin-top: 20px; text-align: center;">
+        <div style="display: inline-flex; gap: 5px;">
+            {% if custom_requests.has_previous %}
+                <a href="?page={{ custom_requests.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-view">Previous</a>
+            {% endif %}
+            
+            {% for num in custom_requests.paginator.page_range %}
+                {% if custom_requests.number == num %}
+                    <span style="padding: 8px 15px; background-color: var(--primary-color); color: white; border-radius: 6px;">{{ num }}</span>
+                {% else %}
+                    <a href="?page={{ num }}{% if status_filter %}&status={{ status_filter }}{% endif %}" style="padding: 8px 15px; border: 1px solid var(--gray-medium); border-radius: 6px; text-decoration: none; color: var(--dark-color);">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if custom_requests.has_next %}
+                <a href="?page={{ custom_requests.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}" class="btn btn-view">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-clipboard-list"></i>
+        <h3>No Custom Requests</h3>
+        <p>You haven't received any custom requests yet</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .data-table th {
+        background-color: var(--primary-light);
+        color: var(--primary-color);
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+    }
+    
+    .data-table td {
+        padding: 15px;
+        border-bottom: 1px solid var(--gray-medium);
+    }
+    
+    .data-table tr:hover {
+        background-color: var(--gray-light);
+    }
+    
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .status-requested {
+        background: #fff3e0;
+        color: #f57c00;
+    }
+    
+    .status-accepted {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+    
+    .status-in_progress {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .status-completed {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .status-rejected {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+    
+    .status-cancelled {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+    
+    .payment-paid {
+        background: #e8f5e9;
+        color: #388e3c;
+    }
+    
+    .payment-pending {
+        background: #fff8e1;
+        color: #f57c00;
+    }
+    
+    .payment-failed {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+    
+    .btn-view {
+        padding: 5px 10px;
+        border-radius: 4px;
+        text-decoration: none;
+        color: var(--primary-color);
+        border: 1px solid var(--primary-color);
+    }
+    
+    .btn-view:hover {
+        background-color: var(--primary-color);
+        color: white;
+    }
+    
+    .filter-options select {
+        padding: 8px 15px;
+        border-radius: 6px;
+        border: 1px solid var(--gray-medium);
+        background-color: white;
+        cursor: pointer;
+    }
+    
+    .filter-options select:focus {
+        outline: none;
+        border-color: var(--primary-color);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: #ddd;
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h3 {
+        color: #666;
+        margin-bottom: 10px;
+    }
+    
+    .empty-state p {
+        color: #999;
+    }
+</style>
+
+<script>
+function filterRequests() {
+    const status = document.getElementById('statusFilter').value;
+    window.location.href = `?status=${status}`;
+}
+</script>
+{% endblock %}

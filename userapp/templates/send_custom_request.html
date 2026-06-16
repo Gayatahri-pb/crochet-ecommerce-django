@@ -1,0 +1,322 @@
+{% extends 'usernav.html' %}
+{% load static %}
+
+{% block main %}
+<div class="container-fluid py-5" style="margin-top: 120px;">
+    <div class="container py-5">
+        <div class="mb-4">
+            <a href="{% url 'seller_detail' seller.id %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Shop
+            </a>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-header bg-white py-3">
+                        <h4 class="mb-0">Send Custom Request to {{ seller.shop_name }}</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            
+                            <!-- Delivery Address Selection -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Delivery Address <span class="text-danger">*</span></label>
+                                
+                                {% if addresses %}
+                                <div class="address-list">
+                                    {% for address in addresses %}
+                                    <div class="address-card mb-3 p-3 border rounded {% if address.is_default %}border-primary bg-light{% endif %}">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="delivery_address" id="address{{ address.id }}" value="{{ address.id }}" {% if address.is_default %}checked{% endif %} required>
+                                            <label class="form-check-label" for="address{{ address.id }}">
+                                                <strong>{{ address.house_name_number }}</strong><br>
+                                                {{ address.place }}, {{ address.city }}<br>
+                                                {{ address.district }} - {{ address.pin }}<br>
+                                                <i class="fas fa-phone"></i> {{ address.contact_number }}
+                                                {% if address.is_default %}
+                                                <span class="badge bg-success ms-2">Default</span>
+                                                {% endif %}
+                                            </label>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                
+                                <button type="button" class="btn btn-link p-0 mt-2" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+                                    <i class="fas fa-plus"></i> Add New Address
+                                </button>
+                                {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    No delivery addresses found. Please add an address first.
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+                                    <i class="fas fa-plus"></i> Add Delivery Address
+                                </button>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Preferred Delivery Date -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Preferred Delivery Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control" name="delivery_date" id="deliveryDate" required>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Please select a date at least 7 days from today to allow time for crafting.
+                                </div>
+                            </div>
+                            
+                            <!-- Request Details -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Request Details <span class="text-danger">*</span></label>
+                                <textarea 
+                                    class="form-control" 
+                                    name="details" 
+                                    rows="6" 
+                                    required
+                                    placeholder="Describe what you want...&#10;&#10;Example:&#10;I would like a custom amigurumi doll of a unicorn, approximately 12 inches tall, in pastel colors with rainbow mane. Need it for a birthday gift on March 15th."
+                                ></textarea>
+                                <div class="form-text">
+                                    Be as detailed as possible - include size, colors, materials, deadline, and any reference images.
+                                </div>
+                            </div>
+                            
+                            <!-- Reference Image -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Reference Image (Optional)</label>
+                                <input type="file" class="form-control" name="photo" accept="image/*">
+                                <div class="form-text">
+                                    Upload a reference image or sketch to help the artisan understand your vision.
+                                </div>
+                            </div>
+                            
+                            <!-- Info Alert -->
+                            <div class="mb-4">
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    The artisan will review your request and provide a price quote within 2-3 business days.
+                                </div>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-paper-plane"></i> Send Request
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Tips Card -->
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5 class="mb-3">Tips for a Great Custom Request</h5>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Be specific about size, colors, and materials
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Choose a realistic delivery date (minimum 7 days)
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Upload reference images if available
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Mention your budget range
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Confirm delivery address is correct
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Address Modal -->
+<div class="modal fade" id="addAddressModal" tabindex="-1" aria-labelledby="addAddressModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addAddressModalLabel">Add New Delivery Address</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addAddressForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="house_name_number" class="form-label">House Name/Number <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="house_name_number" name="house_name_number" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="place" class="form-label">Place/Locality <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="place" name="place" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="city" class="form-label">City <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="city" name="city" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="district" class="form-label">District <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="district" name="district" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="pin" class="form-label">PIN Code <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="pin" name="pin" required pattern="[0-9]{6}" maxlength="6">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_number" class="form-label">Contact Number <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="contact_number" name="contact_number" required pattern="[0-9]{10}" maxlength="10">
+                        </div>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="is_default" name="is_default">
+                        <label class="form-check-label" for="is_default">Set as default address</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Address</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-primary {
+        background: #f8b500;
+        border: none;
+        padding: 12px;
+        font-weight: 600;
+    }
+    
+    .btn-primary:hover {
+        background: #e0a000;
+    }
+    
+    .form-control:focus {
+        border-color: #f8b500;
+        box-shadow: 0 0 0 0.2rem rgba(248, 181, 0, 0.25);
+    }
+    
+    .card {
+        border: none;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        border-radius: 15px;
+    }
+    
+    .card-header {
+        border-bottom: 1px solid #eee;
+        background: white;
+        border-radius: 15px 15px 0 0 !important;
+    }
+    
+    .address-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .address-card:hover {
+        border-color: #f8b500 !important;
+        background-color: #fff9e6;
+    }
+    
+    .address-card.border-primary {
+        border-color: #f8b500 !important;
+        background-color: #fff9e6;
+    }
+</style>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set minimum date for delivery (7 days from today)
+    const deliveryDateInput = document.getElementById('deliveryDate');
+    
+    if (deliveryDateInput) {
+        const today = new Date();
+        const minDate = new Date(today);
+        minDate.setDate(today.getDate() + 7);
+        
+        const year = minDate.getFullYear();
+        const month = String(minDate.getMonth() + 1).padStart(2, '0');
+        const day = String(minDate.getDate()).padStart(2, '0');
+        
+        deliveryDateInput.min = `${year}-${month}-${day}`;
+        
+        // Optional: Set default value to 7 days from today
+        const defaultDate = new Date(minDate);
+        defaultDate.setDate(minDate.getDate()); // Already set above
+        deliveryDateInput.value = `${year}-${month}-${day}`;
+    }
+    
+    // Add address form submission
+    const addAddressForm = document.getElementById('addAddressForm');
+    if (addAddressForm) {
+        addAddressForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('/add-delivery-address/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Close modal
+                    bootstrap.Modal.getInstance(document.getElementById('addAddressModal')).hide();
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Address Added!',
+                        text: 'New delivery address added successfully.',
+                        confirmButtonColor: '#f8b500'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.error || 'Failed to add address',
+                        confirmButtonColor: '#f8b500'
+                    });
+                }
+            })
+            .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Something went wrong',
+                    confirmButtonColor: '#f8b500'
+                });
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

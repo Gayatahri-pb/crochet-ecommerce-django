@@ -1,0 +1,131 @@
+{% extends 'sellerbase.html' %}
+{% block main %}
+
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3><i class="fas fa-edit"></i> Edit Product</h3>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+
+            <div>
+                <label>Product Name</label>
+                <input type="text" name="product_name"
+                       value="{{ product.product_name }}"
+                       class="form-control" required>
+            </div>
+
+            <div>
+                <label>Category</label>
+                <select id="category" class="form-control" required>
+                    {% for c in categories %}
+                        <option value="{{ c.id }}"
+                            {% if c.id == product.subcategory.category.id %}selected{% endif %}>
+                            {{ c.category_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label>Sub Category</label>
+                <select name="subcategory" id="subcategory" class="form-control" required>
+                    {% for s in subcategories %}
+                        <option value="{{ s.id }}"
+                            {% if s.id == product.subcategory.id %}selected{% endif %}>
+                            {{ s.sub_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label>Price (₹)</label>
+                <input type="number" name="price"
+                       value="{{ product.price }}"
+                       step="0.01"
+                       class="form-control" required>
+            </div>
+
+            <div>
+                <label>Stock</label>
+                <input type="number" name="stock"
+                       value="{{ product.stock }}"
+                       class="form-control" required>
+            </div>
+
+            <div>
+                <label>Status</label>
+                <select name="status" class="form-control">
+                    <option value="ACTIVE" {% if product.status == 'ACTIVE' %}selected{% endif %}>
+                        Active
+                    </option>
+                    <option value="INACTIVE" {% if product.status == 'INACTIVE' %}selected{% endif %}>
+                        Inactive
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>Product Image</label>
+                <input type="file" name="image" class="form-control">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}"
+                         style="width:120px;margin-top:10px;border-radius:6px">
+                {% endif %}
+            </div>
+
+        </div>
+
+        <div style="margin-top:20px">
+            <label>Description</label>
+            <textarea name="description" rows="4"
+                      class="form-control" required>{{ product.description }}</textarea>
+        </div>
+
+        <div style="margin-top:25px">
+            <button class="btn btn-primary">
+                <i class="fas fa-save"></i> Update Product
+            </button>
+            <a href="{% url 'seller_products' %}" class="btn btn-view">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.getElementById('category').addEventListener('change', function () {
+    let categoryId = this.value;
+    let subSelect = document.getElementById('subcategory');
+
+    subSelect.innerHTML = '<option>Loading...</option>';
+
+    fetch("{% url 'load_subcategories' %}?category_id=" + categoryId)
+        .then(response => response.json())
+        .then(data => {
+            subSelect.innerHTML = '';
+            data.forEach(item => {
+                subSelect.innerHTML +=
+                    `<option value="${item.id}">${item.name}</option>`;
+            });
+        });
+});
+</script>
+
+<style>
+.form-control{
+    width:100%;
+    padding:10px;
+    border-radius:6px;
+    border:1px solid #ddd;
+}
+label{
+    font-weight:600;
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,283 @@
+{% extends 'usernav.html' %}
+{% load static %}
+
+{% block main %}
+<div class="container-fluid py-5" style="margin-top: 120px;">
+    <div class="container py-5">
+        <div class="mb-4">
+            <a href="{% url 'custom_request_details' request.id %}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Request Details
+            </a>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-header bg-white py-3">
+                        <h4 class="mb-0">Complete Payment</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Order Summary -->
+                        <div class="order-summary mb-4 p-3 bg-light rounded">
+                            <h5 class="mb-3">Order Summary</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Seller:</strong> {{ request.sellerid.shop_name }}</p>
+                                    <p><strong>Request ID:</strong> #{{ request.id }}</p>
+                                </div>
+                                <div class="col-md-6 text-md-end">
+                                    <p><strong>Amount to Pay:</strong></p>
+                                    <h3 class="text-primary">${{ request.amount|floatformat:2 }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Form -->
+                        <form id="paymentForm">
+                            {% csrf_token %}
+                            
+                            <h5 class="mb-3">Card Details</h5>
+                            
+                            <div class="mb-3">
+                                <label for="card_number" class="form-label">Card Number</label>
+                                <input type="text" class="form-control" id="card_number" name="card_number" 
+                                       placeholder="1234 5678 9012 3456" maxlength="19" required>
+                                <div class="form-text">Enter 16-digit card number</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="card_holder" class="form-label">Card Holder Name</label>
+                                <input type="text" class="form-control" id="card_holder" name="card_holder" 
+                                       placeholder="JOHN DOE" required>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="expiry_date" class="form-label">Expiry Date</label>
+                                    <input type="text" class="form-control" id="expiry_date" name="expiry_date" 
+                                           placeholder="MM/YY" maxlength="5" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="cvv" class="form-label">CVV</label>
+                                    <input type="password" class="form-control" id="cvv" name="cvv" 
+                                           placeholder="123" maxlength="3" pattern="[0-9]{3}" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Card Icons -->
+                            <div class="card-icons mb-4 text-center">
+                                <i class="fab fa-cc-visa fa-2x mx-2"></i>
+                                <i class="fab fa-cc-mastercard fa-2x mx-2"></i>
+                                <i class="fab fa-cc-amex fa-2x mx-2"></i>
+                                <i class="fab fa-cc-discover fa-2x mx-2"></i>
+                            </div>
+                            
+                            <!-- Pay Button -->
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary btn-lg" id="payButton">
+                                    <i class="fas fa-lock"></i> Pay ${{ request.amount|floatformat:2 }}
+                                </button>
+                            </div>
+                            
+                            <p class="text-center text-muted small mt-3">
+                                <i class="fas fa-shield-alt"></i> 
+                                Your payment information is secure. This is a demo payment.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-primary {
+        background: #f8b500;
+        border: none;
+        padding: 15px;
+        font-weight: 600;
+    }
+    
+    .btn-primary:hover {
+        background: #e0a000;
+    }
+    
+    .btn-outline-secondary:hover {
+        background: #f8b500;
+        border-color: #f8b500;
+        color: white;
+    }
+    
+    .card {
+        border: none;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        border-radius: 15px;
+    }
+    
+    .card-header {
+        border-bottom: 1px solid #eee;
+        background: white;
+        border-radius: 15px 15px 0 0 !important;
+    }
+    
+    .form-control:focus {
+        border-color: #f8b500;
+        box-shadow: 0 0 0 0.2rem rgba(248, 181, 0, 0.25);
+    }
+    
+    .order-summary {
+        border-left: 4px solid #f8b500;
+    }
+    
+    .text-primary {
+        color: #f8b500 !important;
+    }
+    
+    .card-icons {
+        color: #666;
+    }
+    
+    .card-icons i {
+        opacity: 0.6;
+        transition: opacity 0.3s;
+    }
+    
+    .card-icons i:hover {
+        opacity: 1;
+    }
+</style>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Format card number with spaces
+    const cardNumberInput = document.getElementById('card_number');
+    if (cardNumberInput) {
+        cardNumberInput.addEventListener('input', function(e) {
+            let value = this.value.replace(/\s/g, '');
+            if (value.length > 0) {
+                value = value.match(new RegExp('.{1,4}', 'g')).join(' ');
+            }
+            this.value = value;
+        });
+    }
+    
+    // Format expiry date
+    const expiryInput = document.getElementById('expiry_date');
+    if (expiryInput) {
+        expiryInput.addEventListener('input', function(e) {
+            let value = this.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.slice(0, 2) + '/' + value.slice(2, 4);
+            }
+            this.value = value;
+        });
+    }
+    
+    // Handle form submission
+    const paymentForm = document.getElementById('paymentForm');
+    if (paymentForm) {
+        paymentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get form data
+            const cardNumber = document.getElementById('card_number').value.replace(/\s/g, '');
+            const cardHolder = document.getElementById('card_holder').value;
+            const expiryDate = document.getElementById('expiry_date').value;
+            const cvv = document.getElementById('cvv').value;
+            
+            // Validate expiry date
+            if (!validateExpiryDate(expiryDate)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Invalid Expiry Date',
+                    text: 'Please enter a valid future expiry date (MM/YY)',
+                    confirmButtonColor: '#f8b500'
+                });
+                return;
+            }
+            
+            // Show loading
+            Swal.fire({
+                title: 'Processing Payment...',
+                text: 'Please do not close this window',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('card_number', cardNumber);
+            formData.append('card_holder', cardHolder);
+            formData.append('expiry_date', expiryDate);
+            formData.append('cvv', cvv);
+            formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+            
+            // Send payment request
+            fetch(`/process-card-payment/{{ request.id }}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Payment Successful!',
+                        html: `
+                            <p>Your payment of <strong>$${data.amount}</strong> has been processed.</p>
+                            <p>The artisan will now start working on your custom request.</p>
+                        `,
+                        confirmButtonColor: '#f8b500'
+                    }).then(() => {
+                        window.location.href = "{% url 'custom_request_details' request.id %}";
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Payment Failed',
+                        text: data.error || 'Something went wrong',
+                        confirmButtonColor: '#f8b500'
+                    });
+                }
+            })
+            .catch(error => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Something went wrong',
+                    confirmButtonColor: '#f8b500'
+                });
+            });
+        });
+    }
+    
+    function validateExpiryDate(expiryDate) {
+        if (!expiryDate || !expiryDate.includes('/')) return false;
+        
+        const [month, year] = expiryDate.split('/');
+        const currentDate = new Date();
+        const currentYear = currentDate.getFullYear() % 100; // Get last 2 digits
+        const currentMonth = currentDate.getMonth() + 1;
+        
+        const expMonth = parseInt(month, 10);
+        const expYear = parseInt(year, 10);
+        
+        if (expMonth < 1 || expMonth > 12) return false;
+        
+        if (expYear < currentYear) return false;
+        if (expYear === currentYear && expMonth < currentMonth) return false;
+        
+        return true;
+    }
+});
+</script>
+{% endblock %}

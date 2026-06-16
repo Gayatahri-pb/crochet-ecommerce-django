@@ -1,0 +1,516 @@
+{% extends 'usernav.html' %}
+{% load static %}
+
+{% block main %}
+<div class="container-fluid py-5" style="margin-top: 120px;">
+    <div class="container py-5">
+        <h1 class="text-center mb-5">Order History</h1>
+        
+        {% if orders %}
+            {% for order in orders %}
+            <div class="card mb-4">
+                <div class="card-header bg-white py-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <strong>Order #{{ order.id }}</strong>
+                        </div>
+                        <div class="col-md-3">
+                            <span>Placed on: {{ order.created_at|date:"F d, Y" }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge {% if order.status == 'pending' %}bg-warning{% elif order.status == 'cancelled' %}bg-danger{% elif order.status == 'delivered' %}bg-success{% else %}bg-info{% endif %} p-2">
+                                {{ order.status|upper }}
+                            </span>
+                        </div>
+                        <div class="col-md-2 text-end">
+                            <strong class="text-primary">${{ order.totalamount|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% for item in order.tbl_order_set.all %}
+                    <div class="row mb-3 align-items-center">
+                        <div class="col-md-1">
+                            {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.product_name }}" style="width: 50px; height: 50px; object-fit: cover;" class="rounded">
+                            {% else %}
+                                <div style="width: 50px; height: 50px; background: #f0f0f0; border-radius: 5px;"></div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <h6>{{ item.product.product_name }}</h6>
+                            <small class="text-muted">Qty: {{ item.quantity }}</small>
+                        </div>
+                        <div class="col-md-2">
+                            <span>Price: ${{ item.itemprice|floatformat:2 }}</span>
+                        </div>
+                        <div class="col-md-2">
+                            <span>Total: ${{ item.itemprice|floatformat:2 }}</span>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <!-- Debug info - remove in production -->
+                            <div class="small text-muted mb-1">
+                                Item ID: {{ item.id }} | 
+                                Status: "{{ item.status }}" |
+                                In Reviewed List: {% if item.id in reviewed_items %}YES{% else %}NO{% endif %}
+                            </div>
+                            
+                            <!-- Review button logic using item.status -->
+                            {% if item.status == 'delivered' and item.id not in reviewed_items %}
+                                <button class="btn btn-sm btn-outline-primary write-review" 
+                                        data-product-id="{{ item.product.id }}" 
+                                        data-order-item-id="{{ item.id }}"
+                                        data-product-name="{{ item.product.product_name }}">
+                                    <i class="fas fa-star"></i> Write Review
+                                </button>
+                            {% elif item.status == 'delivered' and item.id in reviewed_items %}
+                                <span class="badge bg-success">
+                                    <i class="fas fa-check"></i> Reviewed
+                                </span>
+                            {% else %}
+                                
+                                 {% if item.status == 'pending' %}
+        <button class="btn btn-outline-danger cancel-order" data-order-id="{{ order.id }}">
+            <i class="fas fa-times"></i> Cancel Order
+        </button>
+        {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if not forloop.last %}<hr>{% endif %}
+                    {% endfor %}
+                    
+                    <div class="row mt-3">
+    <div class="col-md-6">
+        <p class="mb-1"><strong>Delivery Address:</strong></p>
+        <p class="text-muted">
+            {{ order.deliveryaddress.house_name_number }}, {{ order.deliveryaddress.place }},<br>
+            {{ order.deliveryaddress.city }}, {{ order.deliveryaddress.district }} - {{ order.deliveryaddress.pin }}<br>
+            <i class="fas fa-phone"></i> {{ order.deliveryaddress.contact_number }}
+        </p>
+    </div>
+    
+</div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Pagination -->
+            {% if orders.has_other_pages %}
+            <div class="row mt-4">
+                <div class="col-12">
+                    <nav aria-label="Order history pagination">
+                        <ul class="pagination justify-content-center">
+                            {% if orders.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ orders.previous_page_number }}" style="color: #f8b500;">Previous</a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for num in orders.paginator.page_range %}
+                                {% if orders.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link" style="background-color: #f8b500; border-color: #f8b500;">{{ num }}</span>
+                                </li>
+                                {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}" style="color: #f8b500;">{{ num }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if orders.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ orders.next_page_number }}" style="color: #f8b500;">Next</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+            {% endif %}
+            
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-bag fa-4x text-muted mb-3"></i>
+            <h3>No orders yet</h3>
+            <p class="text-muted">Looks like you haven't placed any orders</p>
+            <a href="{% url 'userhome' %}" class="btn btn-primary mt-3">
+                Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reviewModalLabel">Write a Review</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="reviewForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <input type="hidden" name="product_id" id="review_product_id">
+                    <input type="hidden" name="order_item_id" id="review_order_item_id">
+                    
+                    <div class="mb-3 text-center">
+                        <h6 id="review_product_name" class="mb-3"></h6>
+                        <div class="rating-stars mb-3">
+                            <span class="star" data-rating="1">☆</span>
+                            <span class="star" data-rating="2">☆</span>
+                            <span class="star" data-rating="3">☆</span>
+                            <span class="star" data-rating="4">☆</span>
+                            <span class="star" data-rating="5">☆</span>
+                        </div>
+                        <input type="hidden" name="rating" id="rating_value" required>
+                        <small class="text-muted">Click on stars to rate</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="review_text" class="form-label">Your Review</label>
+                        <textarea class="form-control" id="review_text" name="review_text" rows="4" required placeholder="Share your experience with this product..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="is_anonymous" name="is_anonymous">
+                        <label class="form-check-label" for="is_anonymous">Post as anonymous</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="background-color: #f8b500; border-color: #f8b500;">Submit Review</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Order Success Modal -->
+<div class="modal fade" id="orderSuccessModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <div class="modal-body">
+                <i class="fas fa-check-circle text-success fa-5x mb-3"></i>
+                <h3 class="mb-3">Order Cancelled!</h3>
+                <p class="text-muted mb-4" id="orderSuccessMessage">Your order has been cancelled successfully.</p>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" style="background-color: #f8b500; border-color: #f8b500;">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-primary {
+        background-color: #f8b500;
+        border-color: #f8b500;
+    }
+    
+    .btn-primary:hover {
+        background-color: #e0a000;
+        border-color: #e0a000;
+    }
+    
+    .btn-outline-primary {
+        color: #f8b500;
+        border-color: #f8b500;
+    }
+    
+    .btn-outline-primary:hover {
+        background-color: #f8b500;
+        border-color: #f8b500;
+        color: white;
+    }
+    
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .text-primary {
+        color: #f8b500 !important;
+    }
+    
+    .badge.bg-warning {
+        background-color: #ffc107 !important;
+        color: #000 !important;
+    }
+    
+    .badge.bg-success {
+        background-color: #28a745 !important;
+    }
+    
+    .badge.bg-danger {
+        background-color: #dc3545 !important;
+    }
+    
+    .badge.bg-info {
+        background-color: #17a2b8 !important;
+    }
+    
+    .badge.bg-secondary {
+        background-color: #6c757d !important;
+    }
+    
+    /* Rating Stars */
+    .rating-stars {
+        font-size: 2rem;
+        cursor: pointer;
+    }
+    
+    .star {
+        color: #ddd;
+        transition: color 0.3s;
+    }
+    
+    .star.active,
+    .star:hover,
+    .star:hover ~ .star {
+        color: #f8b500;
+    }
+    
+    .rating-stars:not(:hover) .star.active {
+        color: #f8b500;
+    }
+    
+    .page-link {
+        color: #f8b500;
+    }
+    
+    .page-item.active .page-link {
+        background-color: #f8b500;
+        border-color: #f8b500;
+        color: white;
+    }
+</style>
+
+<!-- SweetAlert2 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Cancel order with SweetAlert
+    document.querySelectorAll('.cancel-order').forEach(button => {
+        button.addEventListener('click', function() {
+            const orderId = this.dataset.orderId;
+            
+            Swal.fire({
+                title: 'Cancel Order?',
+                text: "Are you sure you want to cancel this order? This action cannot be undone.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#f8b500',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, cancel it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Show loading
+                    Swal.fire({
+                        title: 'Cancelling...',
+                        text: 'Please wait',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                    
+                    fetch(`/cancel-order/${orderId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Cancelled!',
+                                text: 'Your order has been cancelled successfully.',
+                                confirmButtonColor: '#f8b500'
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: data.error || 'Failed to cancel order',
+                                confirmButtonColor: '#f8b500'
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Error cancelling order',
+                            confirmButtonColor: '#f8b500'
+                        });
+                    });
+                }
+            });
+        });
+    });
+    
+    // Rating stars functionality
+    const stars = document.querySelectorAll('.star');
+    const ratingInput = document.getElementById('rating_value');
+    
+    stars.forEach(star => {
+        star.addEventListener('mouseenter', function() {
+            const rating = this.dataset.rating;
+            highlightStars(rating);
+        });
+        
+        star.addEventListener('mouseleave', function() {
+            const currentRating = ratingInput.value;
+            highlightStars(currentRating);
+        });
+        
+        star.addEventListener('click', function() {
+            const rating = this.dataset.rating;
+            ratingInput.value = rating;
+            highlightStars(rating);
+        });
+    });
+    
+    function highlightStars(rating) {
+        stars.forEach(star => {
+            if (star.dataset.rating <= rating) {
+                star.classList.add('active');
+                star.innerHTML = '★';
+            } else {
+                star.classList.remove('active');
+                star.innerHTML = '☆';
+            }
+        });
+    }
+    
+    // Write review button click
+    document.querySelectorAll('.write-review').forEach(button => {
+        button.addEventListener('click', function() {
+            const productId = this.dataset.productId;
+            const orderItemId = this.dataset.orderItemId;
+            const productName = this.dataset.productName;
+            
+            document.getElementById('review_product_id').value = productId;
+            document.getElementById('review_order_item_id').value = orderItemId;
+            document.getElementById('review_product_name').textContent = productName;
+            
+            // Reset form
+            document.getElementById('reviewForm').reset();
+            ratingInput.value = '';
+            stars.forEach(star => {
+                star.classList.remove('active');
+                star.innerHTML = '☆';
+            });
+            
+            // Show modal
+            new bootstrap.Modal(document.getElementById('reviewModal')).show();
+        });
+    });
+    
+    // Submit review
+    // Submit review
+    const reviewForm = document.getElementById('reviewForm');
+    if (reviewForm) {
+        reviewForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const rating = document.getElementById('rating_value').value;
+            if (!rating) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Rating Required',
+                    text: 'Please select a rating',
+                    confirmButtonColor: '#f8b500'
+                });
+                return;
+            }
+            
+            const formData = new FormData(this);
+            
+            // Show loading
+            Swal.fire({
+                title: 'Submitting Review...',
+                text: 'Please wait',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            fetch('/submit-review/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // FIX START: Safely try to close the modal
+                    try {
+                        const modalElement = document.getElementById('reviewModal');
+                        const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                        if (modalInstance) {
+                            modalInstance.hide();
+                        } else {
+                            // Fallback: Use jQuery if available, or vanilla JS to remove 'show' class
+                            // This ensures the modal closes even if the instance is lost
+                            console.warn('Bootstrap modal instance not found, forcing hide.');
+                            modalElement.classList.remove('show');
+                            modalElement.style.display = 'none';
+                            document.body.classList.remove('modal-open');
+                            const backdrop = document.getElementsByClassName('modal-backdrop')[0];
+                            if (backdrop) backdrop.remove();
+                        }
+                    } catch (modalError) {
+                        console.error('Error closing modal:', modalError);
+                        // Even if modal closing fails, we continue to success
+                    }
+                    // FIX END
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Review Submitted!',
+                        text: 'Thank you for your review. It will be published after admin approval.',
+                        confirmButtonColor: '#f8b500'
+                    }).then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: data.error || 'Failed to submit review',
+                        confirmButtonColor: '#f8b500'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Network/Fetch Error:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'An unexpected error occurred. Please try again.',
+                    confirmButtonColor: '#f8b500'
+                });
+            });
+        });
+    }
+});
+</script>
+{% endblock %}
