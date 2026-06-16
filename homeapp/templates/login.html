@@ -1,0 +1,515 @@
+{% extends 'indexnav.html' %}
+{% load static %}
+
+{% block main %}
+<div class="colorlib-product">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 offset-md-3">
+                <div class="login-form">
+                    <div class="text-center mb-4">
+                        <h2>Welcome to Cozy Loops</h2>
+                        <p class="text-muted mb-0">Login to your account</p>
+                    </div>
+                    
+                    {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                        <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <form method="POST" class="colorlib-form">
+                        {% csrf_token %}
+                        
+                        <!-- Display form errors -->
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <strong>Please correct the following errors:</strong>
+                            <ul class="mb-0">
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>{{ field.label }}: {{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="form-section">
+                            <div class="section-header">
+                                <i class="fas fa-sign-in-alt"></i>
+                                <h4>Login Details</h4>
+                            </div>
+                            <div class="section-content">
+                                <div class="form-group">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label">Email Address <span class="required">*</span></label>
+                                    {{ form.email }}
+                                    <small class="form-hint">Enter your registered email address</small>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="{{ form.password.id_for_label }}" class="form-label">Password <span class="required">*</span></label>
+                                    {{ form.password }}
+                                    <small class="form-hint">Enter your password</small>
+                                </div>
+                                
+                                <div class="form-group mt-4">
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="rememberMe">
+                                        <label class="custom-control-label" for="rememberMe">
+                                            Remember me
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions text-center">
+                            <button type="submit" class="btn-login">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </button>
+                            <a href="/" class="btn-cancel">
+                                <i class="fas fa-times-circle"></i> Cancel
+                            </a>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <p class="forgot-password">
+                                <a href="#" class="forgot-link">Forgot Password?</a>
+                            </p>
+                            
+                            <div class="register-options">
+                                <p class="mb-2">Don't have an account?</p>
+                                <div class="d-flex justify-content-center gap-3">
+                                    <a href="{% url 'customer_register' %}" class="btn-register-customer">
+                                        <i class="fas fa-shopping-cart"></i> Register as Customer
+                                    </a>
+                                    <a href="{% url 'seller_register' %}" class="btn-register-seller">
+                                        <i class="fas fa-store"></i> Become a Seller
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom CSS for Login Form -->
+<style>
+    :root {
+    --bg-main: #FFF1EB;        /* main background */
+    --bg-soft: #FFE5EC;        /* section header soft pink */
+    --bg-card: #FFFFFF;
+
+    --primary-color: #A0C4A6;  /* green */
+    --primary-dark: #7BAE7F;   /* dark green */
+
+    --accent-color: #FFB7B2;   /* coral */
+
+    --text-primary: #3A3A3A;
+    --text-secondary: #6A6A6A;
+    --border-color: #F1E3DD;
+}
+    
+    .login-form {
+        background: #FDE2D7;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: var(--shadow-medium);
+        margin: 50px 0;
+        border: 1px solid var(--border-color);
+    }
+    
+    .login-form h2 {
+        color: var(--text-primary);
+        font-weight: 700;
+        margin-bottom: 8px;
+        font-size: 28px;
+    }
+    
+    .login-form .text-muted {
+        color: var(--text-secondary);
+        font-size: 16px;
+    }
+    
+    /* Form Sections */
+    .form-section {
+        margin-bottom: 30px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        background: white;
+        transition: all 0.3s ease;
+    }
+    
+    .form-section:hover {
+        box-shadow: var(--shadow-light);
+    }
+    
+    .section-header {
+        background: var(--bg-soft);
+        padding: 20px 25px;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .section-header i {
+        font-size: 20px;
+    }
+    
+    .section-header h4 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+    }
+    
+    .section-content {
+        padding: 25px;
+    }
+    
+    /* Form Elements */
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .required {
+        color: var(--danger-color);
+    }
+    
+    .form-control {
+        border: 2px solid var(--border-color);
+        border-radius: 6px;
+        padding: 12px 15px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+   .form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.2rem rgba(160, 196, 166, 0.25);
+}
+    
+    .form-hint {
+        display: block;
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+    
+    /* Custom Checkbox */
+    .custom-checkbox .custom-control-label {
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+    
+    .custom-checkbox .custom-control-input:checked ~ .custom-control-label::before {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+    
+    /* Buttons */
+    .form-actions {
+        margin-top: 30px;
+    }
+    
+    .btn-login, .btn-cancel, .btn-register-customer, .btn-register-seller {
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 15px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+        text-align: center;
+    }
+    
+    .btn-login {
+        background: var(--primary-color);
+        color: white;
+        min-width: 150px;
+    }
+    
+    .btn-login:hover {
+        background: var(--primary-dark);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-light);
+    }
+    
+    .btn-cancel {
+        background: white;
+        color: var(--text-secondary);
+        border: 2px solid var(--border-color);
+        margin-left: 15px;
+        min-width: 150px;
+    }
+    
+    .btn-cancel:hover {
+        background: var(--secondary-color);
+        color: var(--text-primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-light);
+    }
+    
+    /* Register Buttons */
+    .register-options {
+        margin-top: 25px;
+        padding-top: 25px;
+        border-top: 1px solid var(--border-color);
+    }
+    
+    .register-options p {
+        color: #5A5A5A;
+        margin-bottom: 15px;
+    }
+    
+    .btn-register-customer, .btn-register-seller {
+        padding: 10px 20px;
+        font-size: 14px;
+        min-width: 180px;
+    }
+    
+    .btn-register-customer {
+        background: var(--bg-soft);
+        color: var(--text-primary);
+        border: 1px solid var(--primary-color);
+    }
+    
+    .btn-register-customer:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .btn-register-seller {
+        background: var(--accent-color);
+        color: white;
+        border: 1px solid var(--accent-color);
+    }
+    
+    .btn-register-seller:hover {
+        background: #ff9e99;
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    /* Forgot Password */
+    .forgot-password {
+        margin-top: 20px;
+    }
+    
+    .forgot-link {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .forgot-link:hover {
+        text-decoration: underline;
+    }
+    
+    /* Alerts */
+    .alert {
+        border-radius: 6px;
+        border: none;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+    }
+    
+    .alert-success {
+        background: rgba(40, 167, 69, 0.1);
+        color: var(--success-color);
+        border-left: 4px solid var(--success-color);
+    }
+    
+    .alert-danger {
+        background: rgba(220, 53, 69, 0.1);
+        color: var(--danger-color);
+        border-left: 4px solid var(--danger-color);
+    }
+    
+    .alert-warning {
+        background: rgba(255, 193, 7, 0.1);
+        color: var(--warning-color);
+        border-left: 4px solid var(--warning-color);
+    }
+    
+    .alert-info {
+        background: rgba(23, 162, 184, 0.1);
+        color: var(--info-color);
+        border-left: 4px solid var(--info-color);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .login-form {
+            padding: 25px 20px;
+            margin: 30px 0;
+        }
+        
+        .section-content {
+            padding: 20px;
+        }
+        
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .btn-login, .btn-cancel {
+            width: 100%;
+            margin: 0;
+        }
+        
+        .register-options .d-flex {
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .btn-register-customer, .btn-register-seller {
+            width: 100%;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        .login-form {
+            margin: 20px 0;
+        }
+        
+        .login-form h2 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<!-- JavaScript for Login Form -->
+<script>
+    // Initialize when document is ready
+    document.addEventListener('DOMContentLoaded', function() {
+        // Focus on email field on page load
+        const emailInput = document.getElementById('{{ form.email.id_for_label }}');
+        if (emailInput) {
+            emailInput.focus();
+        }
+        
+        // Show/hide password functionality (optional)
+        const passwordInput = document.getElementById('{{ form.password.id_for_label }}');
+        if (passwordInput) {
+            // You can add show/hide password toggle here if needed
+            // For example, add an eye icon to toggle password visibility
+        }
+        
+        // Remember me checkbox functionality
+        const rememberMe = document.getElementById('rememberMe');
+        if (rememberMe) {
+            // Check if there's a saved email in localStorage
+            const savedEmail = localStorage.getItem('yarnbliss_remember_email');
+            if (savedEmail && emailInput) {
+                emailInput.value = savedEmail;
+                rememberMe.checked = true;
+            }
+            
+            // Save email when form is submitted if remember me is checked
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function() {
+                if (rememberMe.checked && emailInput && emailInput.value) {
+                    localStorage.setItem('yarnbliss_remember_email', emailInput.value);
+                } else {
+                    localStorage.removeItem('yarnbliss_remember_email');
+                }
+            });
+        }
+        
+        // Form validation
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            const email = emailInput ? emailInput.value : '';
+            const password = passwordInput ? passwordInput.value : '';
+            
+            if (!email || !password) {
+                e.preventDefault();
+                showNotification('Please fill in all required fields.', 'warning');
+                return false;
+            }
+            
+            // Basic email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                e.preventDefault();
+                showNotification('Please enter a valid email address.', 'warning');
+                return false;
+            }
+        });
+        
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'error' ? 'danger' : 'warning'} alert-dismissible fade show`;
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            `;
+            
+            // Insert at the top of the form
+            const form = document.querySelector('form');
+            if (form) {
+                form.insertBefore(notification, form.firstChild);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+        }
+        
+        // Forgot password link functionality
+        const forgotLink = document.querySelector('.forgot-link');
+        if (forgotLink) {
+            forgotLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                const email = emailInput ? emailInput.value : '';
+                
+                if (email) {
+                    // You can implement password reset functionality here
+                    // For now, just show a message
+                    showNotification(`A password reset link will be sent to ${email} (functionality to be implemented).`, 'info');
+                } else {
+                    showNotification('Please enter your email address first.', 'warning');
+                    if (emailInput) {
+                        emailInput.focus();
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

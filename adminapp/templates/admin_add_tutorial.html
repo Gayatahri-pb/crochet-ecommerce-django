@@ -1,0 +1,72 @@
+{% extends 'adminbase.html' %}
+{% load static %}
+
+{% block main %}
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'admin_tutorials' %}" class="btn btn-view">
+        <i class="fas fa-arrow-left"></i> Back to Tutorials
+    </a>
+</div>
+
+<div class="section-title">
+    <h2>Add New Tutorial</h2>
+</div>
+
+<div class="table-container" style="padding: 30px;">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Title <span style="color: #f44336;">*</span></label>
+            <input type="text" name="title" class="form-control" style="width: 100%; padding: 12px; border: 1px solid var(--gray-medium); border-radius: 5px;" required>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Description <span style="color: #f44336;">*</span></label>
+            <textarea name="description" rows="6" style="width: 100%; padding: 12px; border: 1px solid var(--gray-medium); border-radius: 5px; resize: vertical;" required></textarea>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Video File</label>
+            <input type="file" name="video" accept="video/*" style="padding: 10px; border: 1px solid var(--gray-medium); border-radius: 5px; width: 100%;">
+            <p style="margin-top: 5px; color: var(--gray-dark); font-size: 13px;">
+                <i class="fas fa-info-circle"></i> Supported formats: MP4, AVI, MOV, MKV (Max size: 100MB)
+            </p>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; font-weight: 600;">Status</label>
+            <select name="status" style="width: 100%; padding: 12px; border: 1px solid var(--gray-medium); border-radius: 5px;">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+        </div>
+        
+        <div style="margin-top: 30px;">
+            <button type="submit" class="btn btn-primary" style="padding: 12px 30px;">
+                <i class="fas fa-save"></i> Save Tutorial
+            </button>
+            <a href="{% url 'admin_tutorials' %}" class="btn btn-view" style="padding: 12px 30px; margin-left: 10px;">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(106, 168, 155, 0.1);
+    }
+    
+    C:\Users\gayathri p.b{
+        background-color: var(--primary-color);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background-color: var(--primary-dark);
+    }
+</style>
+{% endblock %} 

@@ -1,0 +1,354 @@
+{% extends 'adminbase.html' %}
+{% load static %}
+
+{% block main %}
+<!-- Stats Cards -->
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: var(--primary-color);">
+            <i class="fas fa-video"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ total_tutorials }}</h3>
+            <p>Total Tutorials</p>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: #4caf50;">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ active_tutorials }}</h3>
+            <p>Active</p>
+        </div>
+    </div>
+    
+    {% comment %} <div class="stat-card">
+        <div class="stat-icon" style="background-color: #f44336;">
+            <i class="fas fa-pause-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>{{ inactive_tutorials }}</h3>
+            <p>Inactive</p>
+        </div>
+    </div> {% endcomment %}
+    
+    <div class="stat-card">
+        <div class="stat-icon" style="background-color: #ff9800;">
+            <i class="fas fa-plus-circle"></i>
+        </div>
+        <div class="stat-info">
+            <h3>
+                <a href="{% url 'admin_add_tutorial' %}" style="color: var(--primary-color); text-decoration: none;">
+                    Add New
+                </a>
+            </h3>
+            <p>Click to add</p>
+        </div>
+    </div>
+</div>
+
+<!-- Tutorials Section -->
+<div class="section-title">
+    <h2>Manage Tutorials</h2>
+    <a href="{% url 'admin_add_tutorial' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add New Tutorial
+    </a>
+</div>
+
+<!-- Filters -->
+<div style="display: flex; gap: 15px; margin-bottom: 20px; align-items: center;">
+    <div style="flex: 1;">
+        <form method="GET" action="{% url 'admin_tutorials' %}" style="display: flex; gap: 10px;">
+            <select name="status" style="padding: 8px; border-radius: 5px; border: 1px solid var(--gray-medium);">
+                <option value="all" {% if status_filter == 'all' or not status_filter %}selected{% endif %}>All Status</option>
+                <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+                <option value="Inactive" {% if status_filter == 'Inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+            
+            <div class="search-box" style="flex: 1; margin: 0;">
+                <i class="fas fa-search"></i>
+                <input type="text" name="search" placeholder="Search tutorials..." value="{{ search_query }}">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{% url 'admin_tutorials' %}" class="btn btn-view">Clear</a>
+        </form>
+    </div>
+</div>
+
+<!-- Tutorials Table -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Thumbnail</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Created Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tutorial in tutorials %}
+            <tr>
+                <td>#{{ tutorial.id }}</td>
+                <td>
+                    {% if tutorial.video_url %}
+                    <video width="80" height="60" style="object-fit: cover; border-radius: 5px;">
+                        <source src="{{ tutorial.video_url.url }}" type="video/mp4">
+                    </video>
+                    {% else %}
+                    <div style="width: 80px; height: 60px; background: var(--gray-light); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-video" style="color: var(--gray-dark);"></i>
+                    </div>
+                    {% endif %}
+                </td>
+                <td><strong>{{ tutorial.title }}</strong></td>
+                <td>{{ tutorial.description|truncatechars:50 }}</td>
+                <td>{{ tutorial.created|date:"M d, Y" }}</td>
+                <td>
+                    <span class="status {% if tutorial.status == 'Active' %}approved{% else %}rejected{% endif %}">
+                        {{ tutorial.status }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'admin_edit_tutorial' tutorial.id %}" class="btn btn-sm btn-primary">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <button class="btn btn-sm btn-view play-video" data-video-url="{% if tutorial.video_url %}{{ tutorial.video_url.url }}{% endif %}" data-title="{{ tutorial.title }}">
+                        <i class="fas fa-play"></i> Play
+                    </button>
+                    {% comment %} <button class="btn btn-sm {% if tutorial.status == 'Active' %}btn-reject{% else %}btn-approve{% endif %} toggle-status" data-id="{{ tutorial.id }}">
+                        <i class="fas {% if tutorial.status == 'Active' %}fa-pause{% else %}fa-play{% endif %}"></i>
+                        {% if tutorial.status == 'Active' %}Deactivate{% else %}Activate{% endif %}
+                    </button> {% endcomment %}
+                    {% comment %} <button class="btn btn-sm btn-danger delete-tutorial" data-id="{{ tutorial.id }}">
+                        <i class="fas fa-trash"></i> Delete
+                    </button> {% endcomment %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 40px;">
+                    <i class="fas fa-video" style="font-size: 48px; color: #ddd; margin-bottom: 15px;"></i>
+                    <h3>No Tutorials Found</h3>
+                    <p>Click the "Add New Tutorial" button to create your first tutorial.</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if tutorials.has_other_pages %}
+<div style="margin-top: 20px; text-align: center;">
+    <div style="display: inline-flex; gap: 5px;">
+        {% if tutorials.has_previous %}
+            <a href="?page={{ tutorials.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-view">Previous</a>
+        {% endif %}
+        
+        {% for num in tutorials.paginator.page_range %}
+            {% if tutorials.number == num %}
+                <span style="padding: 8px 15px; background-color: var(--primary-color); color: white; border-radius: 5px;">{{ num }}</span>
+            {% else %}
+                <a href="?page={{ num }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" style="padding: 8px 15px; border: 1px solid var(--gray-medium); border-radius: 5px; text-decoration: none; color: var(--dark-color);">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+        
+        {% if tutorials.has_next %}
+            <a href="?page={{ tutorials.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" class="btn btn-view">Next</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Video Player Modal -->
+<div id="videoModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center;">
+    <div style="background: white; border-radius: 10px; width: 80%; max-width: 800px; padding: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h3 id="modalVideoTitle" style="color: var(--primary-color);"></h3>
+            <button onclick="closeVideoModal()" style="background: none; border: none; font-size: 24px; cursor: pointer;">&times;</button>
+        </div>
+        <div style="position: relative; padding-bottom: 56.25%; height: 0;">
+            <video id="modalVideoPlayer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" controls>
+                <source src="" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    </div>
+</div>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+// Play video
+document.querySelectorAll('.play-video').forEach(button => {
+    button.addEventListener('click', function() {
+        const videoUrl = this.dataset.videoUrl;
+        const title = this.dataset.title;
+        
+        if (!videoUrl) {
+            Swal.fire({
+                icon: 'error',
+                title: 'No Video',
+                text: 'This tutorial has no video file.',
+                confirmButtonColor: 'var(--primary-color)'
+            });
+            return;
+        }
+        
+        document.getElementById('modalVideoTitle').textContent = title;
+        const videoPlayer = document.getElementById('modalVideoPlayer');
+        videoPlayer.querySelector('source').src = videoUrl;
+        videoPlayer.load();
+        
+        document.getElementById('videoModal').style.display = 'flex';
+    });
+});
+
+function closeVideoModal() {
+    const videoPlayer = document.getElementById('modalVideoPlayer');
+    videoPlayer.pause();
+    videoPlayer.querySelector('source').src = '';
+    document.getElementById('videoModal').style.display = 'none';
+}
+
+// Toggle status
+document.querySelectorAll('.toggle-status').forEach(button => {
+    button.addEventListener('click', function() {
+        const tutorialId = this.dataset.id;
+        const currentStatus = this.textContent.trim().includes('Deactivate') ? 'Active' : 'Inactive';
+        const newStatus = currentStatus === 'Active' ? 'Inactive' : 'Active';
+        
+        Swal.fire({
+            title: 'Change Status?',
+            text: `Are you sure you want to ${newStatus === 'Active' ? 'activate' : 'deactivate'} this tutorial?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: 'var(--primary-color)',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, change it'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Show loading
+                Swal.fire({
+                    title: 'Processing...',
+                    text: 'Please wait',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+                
+                fetch(`/admin/tutorials/toggle-status/${tutorialId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Status Updated!',
+                            text: data.message,
+                            confirmButtonColor: 'var(--primary-color)'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: data.error,
+                            confirmButtonColor: 'var(--primary-color)'
+                        });
+                    }
+                })
+                .catch(error => {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Something went wrong',
+                        confirmButtonColor: 'var(--primary-color)'
+                    });
+                });
+            }
+        });
+    });
+});
+
+// Delete tutorial
+document.querySelectorAll('.delete-tutorial').forEach(button => {
+    button.addEventListener('click', function() {
+        const tutorialId = this.dataset.id;
+        
+        Swal.fire({
+            title: 'Delete Tutorial?',
+            text: 'Are you sure you want to delete this tutorial? This action cannot be undone.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: 'var(--gray-dark)',
+            confirmButtonText: 'Yes, delete it'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Show loading
+                Swal.fire({
+                    title: 'Deleting...',
+                    text: 'Please wait',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+                
+                fetch(`/admin/tutorials/delete/${tutorialId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Deleted!',
+                            text: data.message,
+                            confirmButtonColor: 'var(--primary-color)'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: data.error,
+                            confirmButtonColor: 'var(--primary-color)'
+                        });
+                    }
+                })
+                .catch(error => {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: 'Something went wrong',
+                        confirmButtonColor: 'var(--primary-color)'
+                    });
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

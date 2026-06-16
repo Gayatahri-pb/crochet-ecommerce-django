@@ -1,0 +1,111 @@
+<!-- Stats Cards -->
+ {% extends "adminbase.html" %}
+ {% block main %}
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon sellers">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>142</h3>
+                        <p>Total Sellers</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon products">
+                        <i class="fas fa-tshirt"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>856</h3>
+                        <p>Active Products</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon orders">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>324</h3>
+                        <p>Pending Orders</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon revenue">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3>$12,458</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3 class="chart-title">Monthly Sales Trend</h3>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-line" style="font-size: 48px; margin-right: 15px;"></i>
+                        <span>Sales chart visualization</span>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h3 class="chart-title">Product Categories Distribution</h3>
+                    <div class="chart-placeholder">
+                        <i class="fas fa-chart-pie" style="font-size: 48px; margin-right: 15px;"></i>
+                        <span>Category distribution chart</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activities -->
+            <h3 class="section-title">Recent Activities</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Activity</th>
+                            <th>User</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>10:30 AM</td>
+                            <td>New seller registration</td>
+                            <td>CrochetCrafts</td>
+                            <td>Seller ID: SC-2045</td>
+                        </tr>
+                        <tr>
+                            <td>09:15 AM</td>
+                            <td>Product approved</td>
+                            <td>Admin</td>
+                            <td>Handmade Crochet Blanket</td>
+                        </tr>
+                        <tr>
+                            <td>Yesterday</td>
+                            <td>Order delivered</td>
+                            <td>Customer: Jane Doe</td>
+                            <td>Order ID: OD-7890</td>
+                        </tr>
+                        <tr>
+                            <td>Yesterday</td>
+                            <td>New tutorial uploaded</td>
+                            <td>Admin</td>
+                            <td>Beginner Crochet Basics</td>
+                        </tr>
+                        <tr>
+                            <td>Apr 12, 2023</td>
+                            <td>Custom request completed</td>
+                            <td>Seller: YarnArt</td>
+                            <td>Customized Crochet Doll</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {% endblock %}

@@ -1,0 +1,229 @@
+{% load static %}
+<!DOCTYPE HTML>
+<html>
+	<head>
+	<title>Footwear - Free Bootstrap 4 Template by Colorlib</title>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+	<link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,500,600,700" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css?family=Rokkitt:100,300,400,700" rel="stylesheet">
+	
+	<!-- Animate.css -->
+	<link rel="stylesheet" href="{% static 'indexstyle/css/animate.css' %}">
+	<!-- Icomoon Icon Fonts-->
+	<link rel="stylesheet" href="{% static 'indexstyle/css/icomoon.css' %}">
+	<!-- Ion Icon Fonts-->
+	<link rel="stylesheet" href="{% static 'indexstyle/css/ionicons.min.css' %}">
+	<!-- Bootstrap  -->
+	<link rel="stylesheet" href="{% static 'indexstyle/css/bootstrap.min.css' %}">
+
+	<!-- Magnific Popup -->
+	<link rel="stylesheet" href="{% static 'indexstyle/css/magnific-popup.css' %}">
+
+	<!-- Flexslider  -->
+	<link rel="stylesheet" href="{% static 'indexstyle/css/flexslider.css' %}">
+
+	<!-- Owl Carousel -->
+	<link rel="stylesheet" href="{% static 'indexstyle/css/owl.carousel.min.css' %}">
+	<link rel="stylesheet" href="{% static 'indexstyle/css/owl.theme.default.min.css' %}">
+	
+	<!-- Date Picker -->
+	<link rel="stylesheet" href="{% static 'indexstyle/css/bootstrap-datepicker.css' %}">
+	<!-- Flaticons  -->
+	<link rel="stylesheet" href="{% static 'indexstyle/fonts/flaticon/font/flaticon.css' %}">
+
+	<!-- Theme style  -->
+	<link rel="stylesheet" href="{% static 'indexstyle/css/style.css' %}">
+
+	<style>
+		/* Smooth scroll behavior */
+		html {
+			scroll-behavior: smooth;
+		}
+	</style>
+	</head>
+	<body>
+		
+	<div id="page">
+		<nav class="colorlib-nav" role="navigation">
+			<div class="top-menu">
+				<div class="container">
+					<div class="row">
+						<div class="col-sm-12 col-md-12">
+							<div id="colorlib-logo"><a href="index.html">COZY LOOPS</a></div>
+						</div>
+		         </div>
+					<div class="row">
+						<div class="col-sm-12 text-left menu-1">
+							<ul>
+								
+								
+								<!-- UPDATED: About link with smooth scroll -->
+								<li><a href="#footer-section" class="scroll-link">About</a></li>
+								
+								<!-- UPDATED: Contact link with smooth scroll -->
+								<li><a href="#footer-section" class="scroll-link">Contact</a></li>
+								
+								<li class="has-dropdown">
+									<a href="men.html">Register As</a>
+									<ul class="dropdown">
+										<li><a href="{% url 'seller_register' %}">Seller</a></li>
+										<li><a href="{% url 'customer_register' %}">Customer</a></li>
+										
+									</ul>
+								</li>
+								<li class="cart"><a href="{% url 'login' %}"> Login</a></li>
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="sale">
+				<div class="container">
+					<div class="row">
+						<div class="col-sm-8 offset-sm-2 text-center">
+							<div class="row">
+								<div class="owl-carousel2">
+									<div class="item">
+										<div class="col">
+											<h3><a href="#">25% off (Almost) Everything! Use Code: Summer Sale</a></h3>
+										</div>
+									</div>
+									<div class="item">
+										<div class="col">
+											<h3><a href="#">Our biggest sale yet 50% off all summer </a></h3>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</nav>
+		
+	{% block main %}
+    {% endblock %}
+
+		<!-- ADDED: id="footer-section" to the footer -->
+		<footer id="footer-section" role="contentinfo">
+			<div class="container">
+				<div class="row row-pb-md">
+					<div class="col footer-col colorlib-widget">
+					<h4>About Our Crochet Shop</h4>
+					 <p> We create beautiful handmade crochet items including bags, toys, clothing, and accessories. Every piece is crafted with love and creativity to bring warmth and joy to your everyday life. </p>
+						<p>
+							<ul class="colorlib-social-icons">
+								<li><a href="#"><i class="icon-twitter"></i></a></li>
+								<li><a href="#"><i class="icon-facebook"></i></a></li>
+								<li><a href="#"><i class="icon-linkedin"></i></a></li>
+								<li><a href="#"><i class="icon-dribbble"></i></a></li>
+							</ul>
+						</p>
+					</div>
+					<div class="col footer-col colorlib-widget">
+						<h4>Customer Care</h4>
+						 <ul class="colorlib-footer-links">
+							 <li><a href="#">Contact Us</a></li>
+							 <li><a href="#">Returns & Exchanges</a></li>
+							 <li><a href="#">Gift Cards</a></li>
+							 <li><a href="#">Wishlist</a></li>
+							  <li><a href="#">Custom Orders</a></li>
+						</ul>
+					</div>
+					<div class="col footer-col colorlib-widget">
+						<h4>Information</h4>
+						<p>
+							<ul class="colorlib-footer-links">
+								<li><a href="#">About us</a></li>
+								<li><a href="#">Delivery Information</a></li>
+								<li><a href="#">Privacy Policy</a></li>
+								<li><a href="#">Support</a></li>
+								<li><a href="#">Order Tracking</a></li>
+							</ul>
+						</p>
+					</div>
+
+					<div class="col footer-col">
+						<h4>News</h4>
+						<ul class="colorlib-footer-links">
+							<li><a href="blog.html">Blog</a></li>
+							<li><a href="#">Press</a></li>
+							<li><a href="#">Exhibitions</a></li>
+						</ul>
+					</div>
+
+					<div class="col footer-col">
+						<h4>Contact Information</h4> 
+						<ul class="colorlib-footer-links"> 
+							<li>123 Handmade Street <br> Craft City, Creative Market</li> 
+							<li><a href="#">+94 77 123 4567</a></li> 
+							<li><a href="#">hello@crochetshop.com</a></li> 
+							<li><a href="#">www.crochetshop.com</a></li> 
+						</ul>
+					</div>
+				</div>
+			</div>
+			<div class="copy">
+				<div class="row">
+					<div class="col-sm-12 text-center">
+						<p>
+							<span>
+								Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved | This template is made with <i class="icon-heart" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
+							</span> 
+							<span class="block">Demo Images: <a href="http://unsplash.co/" target="_blank">Unsplash</a> , <a href="http://pexels.com/" target="_blank">Pexels.com</a></span>
+						</p>
+					</div>
+				</div>
+			</div>
+		</footer>
+	</div>
+
+	<div class="gototop js-top">
+		<a href="#" class="{% static 'indexstyle/js-gotop' %}"><i class="ion-ios-arrow-up"></i></a>
+	</div>
+	
+	<script src="{% static 'indexstyle/js/jquery.min.js' %}"></script>
+	<!-- popper -->
+	<script src="{% static 'indexstyle/js/popper.min.js' %}"></script>
+	<!-- bootstrap 4.1 -->
+	<script src="{% static 'indexstyle/js/bootstrap.min.js' %}"></script>
+	<!-- jQuery easing -->
+	<script src="{% static 'indexstyle/js/jquery.easing.1.3.js' %}"></script>
+	<script src="{% static 'indexstyle/js/jquery.waypoints.min.js' %}"></script>
+	<!-- Flexslider -->
+	<script src="{% static 'indexstyle/js/jquery.flexslider-min.js' %}"></script>
+	<!-- Owl carousel -->
+	<script src="{% static 'indexstyle/js/owl.carousel.min.js' %}"></script>
+	<!-- Magnific Popup -->
+	<script src="{% static 'indexstyle/js/jquery.magnific-popup.min.js' %}"></script>
+	<script src="{% static 'indexstyle/js/magnific-popup-options.js' %}"></script>
+	<!-- Date Picker -->
+	<script src="{% static 'indexstyle/js/bootstrap-datepicker.js' %}"></script>
+	<!-- Stellar Parallax -->
+	<script src="{% static 'indexstyle/js/jquery.stellar.min.js' %}"></script>
+	<!-- Main -->
+	<script src="{% static 'indexstyle/js/main.js' %}"></script>
+
+	<!-- ADDED: JavaScript for smooth scroll (fallback for older browsers) -->
+	<script>
+		$(document).ready(function() {
+			// Smooth scroll for all links with class 'scroll-link'
+			$('.scroll-link').on('click', function(event) {
+				// Prevent default anchor click behavior
+				event.preventDefault();
+				
+				// Get target element
+				var target = $(this).attr('href');
+				
+				// Animate scroll
+				$('html, body').animate({
+					scrollTop: $(target).offset().top
+				}, 1000); // 1000ms = 1 second scroll duration
+			});
+		});
+	</script>
+
+	</body>
+</html>

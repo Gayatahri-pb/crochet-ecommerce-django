@@ -1,0 +1,927 @@
+{% extends 'indexnav.html' %}
+{% load static %}
+
+{% block main %}
+<div class="colorlib-product">
+    <div class="container">
+        <div class="row">
+                <div class="register-form">
+                    <div class="text-center mb-4">
+                        <h2>Become a Seller on Yarn Bliss</h2>
+                        <p class="text-muted mb-0">Share your crochet creations with the world and grow your business</p>
+                    </div>
+                    
+                    {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                        <div class="alert alert-{% if message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <form method="POST" enctype="multipart/form-data" class="colorlib-form">
+                        {% csrf_token %}
+                        
+                        <!-- Display form errors -->
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <strong>Please correct the following errors:</strong>
+                            <ul class="mb-0">
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>{{ field.label }}: {{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="form-section">
+                            <div class="section-header">
+                                <i class="fas fa-user-circle"></i>
+                                <h4>Account Information</h4>
+                            </div>
+                            <div class="section-content">
+                                <div class="form-group">
+                                    <label for="{{ form.email.id_for_label }}" class="form-label">Email Address <span class="required">*</span></label>
+                                    {{ form.email }}
+                                    <small class="form-hint">We'll send important notifications to this email</small>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="{{ form.password.id_for_label }}" class="form-label">Password <span class="required">*</span></label>
+                                            {{ form.password }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="{{ form.confirm_password.id_for_label }}" class="form-label">Confirm Password <span class="required">*</span></label>
+                                            {{ form.confirm_password }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <div class="section-header">
+                                <i class="fas fa-store"></i>
+                                <h4>Shop Information</h4>
+                            </div>
+                            <div class="section-content">
+                                <div class="form-group">
+                                    <label for="{{ form.shop_name.id_for_label }}" class="form-label">Shop Name <span class="required">*</span></label>
+                                    {{ form.shop_name }}
+                                    <small class="form-hint">This will be displayed as your shop name on the platform</small>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="{{ form.bio.id_for_label }}" class="form-label">Shop Description <span class="required">*</span></label>
+                                    {{ form.bio }}
+                                    <small class="form-hint">Tell customers about your shop, your expertise, and your products</small>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="{{ form.phone.id_for_label }}" class="form-label">Phone Number <span class="required">*</span></label>
+                                    {{ form.phone }}
+                                    <small class="form-hint">We'll use this for order notifications and important updates</small>
+                                </div>
+                                
+                                <div class="custom-control custom-checkbox mt-3">
+                                    {{ form.customization }}
+                                    <label class="custom-control-label" for="{{ form.customization.id_for_label }}">
+                                        <strong>Accept Custom Order Requests</strong>
+                                    </label>
+                                    <small class="form-hint d-block">Allow customers to request customized crochet items</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <div class="section-header">
+                                <i class="fas fa-images"></i>
+                                <h4>Shop Images (Optional)</h4>
+                            </div>
+                            <div class="section-content">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="{{ form.profile_image.id_for_label }}" class="form-label">Profile Image</label>
+                                            <div class="file-upload-wrapper">
+                                                {{ form.profile_image }}
+                                                <div class="file-upload-info">
+                                                    <i class="fas fa-cloud-upload-alt"></i>
+                                                    <span class="file-name">No file chosen</span>
+                                                    <span class="browse-text">Browse</span>
+                                                </div>
+                                            </div>
+                                            <small class="form-hint">Recommended: 300×300 pixels (JPG, PNG)</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="{{ form.banner_image.id_for_label }}" class="form-label">Shop Banner Image</label>
+                                            <div class="file-upload-wrapper">
+                                                {{ form.banner_image }}
+                                                <div class="file-upload-info">
+                                                    <i class="fas fa-cloud-upload-alt"></i>
+                                                    <span class="file-name">No file chosen</span>
+                                                    <span class="browse-text">Browse</span>
+                                                </div>
+                                            </div>
+                                            <small class="form-hint">Recommended: 1200×300 pixels (JPG, PNG)</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="row image-previews">
+                                    <div class="col-md-6">
+                                        <div class="image-preview" id="profilePreview">
+                                            <div class="preview-placeholder">
+                                                <i class="fas fa-user-circle"></i>
+                                                <p>Profile preview will appear here</p>
+                                            </div>
+                                            <img id="profileImagePreview" src="#" alt="Profile Preview" class="preview-image">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="image-preview" id="bannerPreview">
+                                            <div class="preview-placeholder">
+                                                <i class="fas fa-image"></i>
+                                                <p>Banner preview will appear here</p>
+                                            </div>
+                                            <img id="bannerImagePreview" src="#" alt="Banner Preview" class="preview-image">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <div class="section-content">
+                                <div class="terms-agreement">
+                                    <div class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" id="terms" required>
+                                        <label class="custom-control-label" for="terms">
+                                            I agree to the <a href="#" class="terms-link" data-toggle="modal" data-target="#termsModal">Terms and Conditions</a> <span class="required">*</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="notification-box">
+                                    <div class="notification-icon">
+                                        <i class="fas fa-info-circle"></i>
+                                    </div>
+                                    <div class="notification-content">
+                                        <h6>Important Note</h6>
+                                        <p class="mb-0">After registration, your account will be reviewed by our admin team. You'll receive an email notification once your seller account is approved. This process usually takes 1-2 business days.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions text-center">
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-check-circle"></i> Submit Registration
+                            </button>
+                            <a href="" class="btn-cancel">
+                                <i class="fas fa-times-circle"></i> Cancel
+                            </a>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <p class="login-link">Already have an account? <a href="">Login here</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms and Conditions Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1" role="dialog" aria-labelledby="termsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="termsModalLabel">
+                    <i class="fas fa-file-contract"></i> Seller Terms and Conditions
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="terms-content">
+                    <div class="terms-section">
+                        <h6><i class="fas fa-user-check"></i> 1. Account Registration</h6>
+                        <p>You must provide accurate and complete information during registration. Your account will be reviewed before approval.</p>
+                    </div>
+                    
+                    <div class="terms-section">
+                        <h6><i class="fas fa-shopping-bag"></i> 2. Product Listings</h6>
+                        <p>All products must be handmade crochet items. You are responsible for accurate product descriptions and images.</p>
+                    </div>
+                    
+                    <div class="terms-section">
+                        <h6><i class="fas fa-percentage"></i> 3. Commission and Fees</h6>
+                        <p>Yarn Bliss charges a 15% commission on all sales. Payments are processed monthly.</p>
+                    </div>
+                    
+                    <div class="terms-section">
+                        <h6><i class="fas fa-shipping-fast"></i> 4. Shipping and Delivery</h6>
+                        <p>Sellers are responsible for shipping products within 3-5 business days after order confirmation.</p>
+                    </div>
+                    
+                    <div class="terms-section">
+                        <h6><i class="fas fa-award"></i> 5. Quality Standards</h6>
+                        <p>All products must meet our quality standards. We reserve the right to remove products that don't meet these standards.</p>
+                    </div>
+                    
+                    <div class="terms-section">
+                        <h6><i class="fas fa-headset"></i> 6. Customer Service</h6>
+                        <p>You are responsible for providing good customer service, including responding to customer inquiries within 24 hours.</p>
+                    </div>
+                    
+                    <div class="terms-section">
+                        <h6><i class="fas fa-ban"></i> 7. Account Termination</h6>
+                        <p>We reserve the right to suspend or terminate accounts that violate our policies.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn-modal-primary" data-dismiss="modal" onclick="document.getElementById('terms').checked = true;">
+                    <i class="fas fa-check"></i> I Agree
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom CSS for Registration Form -->
+<style>
+    :root {
+        --primary-color: #88c8bc;
+        --primary-light: #a8d8d0;
+        --primary-dark: #6aa89b;
+        --secondary-color: #f8f9fa;
+        --accent-color: #ff9e6d;
+        --text-primary: #333333;
+        --text-secondary: #666666;
+        --text-muted: #999999;
+        --border-color: #e0e0e0;
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --info-color: #17a2b8;
+        --shadow-light: 0 2px 10px rgba(0,0,0,0.08);
+        --shadow-medium: 0 5px 15px rgba(0,0,0,0.1);
+        --shadow-heavy: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    
+    .register-form {
+        background: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: var(--shadow-medium);
+        margin: 30px 0;
+        border: 1px solid var(--border-color);
+    }
+    
+    .register-form h2 {
+        color: var(--text-primary);
+        font-weight: 700;
+        margin-bottom: 8px;
+        font-size: 28px;
+    }
+    
+    .register-form .text-muted {
+        color: var(--text-secondary);
+        font-size: 16px;
+    }
+    
+    /* Form Sections */
+    .form-section {
+        margin-bottom: 30px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        background: white;
+        transition: all 0.3s ease;
+    }
+    
+    .form-section:hover {
+        box-shadow: var(--shadow-light);
+    }
+    
+    .section-header {
+        background: linear-gradient(135deg, #88c8bc 0%, #a8d8d0 100%);
+        padding: 20px 25px;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .section-header i {
+        font-size: 20px;
+    }
+    
+    .section-header h4 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+    }
+    
+    .section-content {
+        padding: 25px;
+    }
+    
+    /* Form Elements */
+    .form-label {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .required {
+        color: var(--danger-color);
+    }
+    
+    .form-control {
+        border: 2px solid var(--border-color);
+        border-radius: 6px;
+        padding: 12px 15px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        background: white;
+    }
+    
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.2rem rgba(136, 200, 188, 0.25);
+        outline: none;
+    }
+    
+    .form-hint {
+        display: block;
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--text-muted);
+    }
+    
+    /* Custom Checkbox */
+    .custom-checkbox .custom-control-label {
+        color: var(--text-primary);
+    }
+    
+    .custom-checkbox .custom-control-input:checked ~ .custom-control-label::before {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+    }
+    
+    /* File Upload */
+    .file-upload-wrapper {
+        position: relative;
+        margin-bottom: 8px;
+    }
+    
+    .file-upload-wrapper input[type="file"] {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 2;
+    }
+    
+    .file-upload-info {
+        border: 2px dashed var(--border-color);
+        border-radius: 6px;
+        padding: 20px;
+        text-align: center;
+        background: var(--secondary-color);
+        color: var(--text-secondary);
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .file-upload-wrapper:hover .file-upload-info {
+        border-color: var(--primary-light);
+        background: rgba(136, 200, 188, 0.05);
+    }
+    
+    .file-upload-info i {
+        font-size: 24px;
+        margin-bottom: 10px;
+        color: var(--primary-color);
+        display: block;
+    }
+    
+    .file-name {
+        display: block;
+        margin-bottom: 5px;
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+    
+    .browse-text {
+        color: var(--primary-color);
+        font-weight: 600;
+        text-decoration: underline;
+    }
+    
+    /* Image Previews */
+    .image-previews {
+        margin-top: 20px;
+    }
+    
+    .image-preview {
+        border: 2px dashed var(--border-color);
+        border-radius: 6px;
+        padding: 15px;
+        background: var(--secondary-color);
+        min-height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .preview-placeholder {
+        text-align: center;
+        color: var(--text-muted);
+    }
+    
+    .preview-placeholder i {
+        font-size: 32px;
+        margin-bottom: 10px;
+        color: var(--primary-light);
+        display: block;
+    }
+    
+    .preview-placeholder p {
+        margin: 0;
+        font-size: 14px;
+    }
+    
+    .preview-image {
+        max-width: 100%;
+        max-height: 150px;
+        display: none;
+        border-radius: 4px;
+    }
+    
+    /* Terms and Agreement */
+    .terms-agreement {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: rgba(136, 200, 188, 0.05);
+        border-radius: 6px;
+        border-left: 4px solid var(--primary-color);
+    }
+    
+    .terms-link {
+        color: var(--primary-color);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    
+    .terms-link:hover {
+        text-decoration: underline;
+        color: var(--primary-dark);
+    }
+    
+    /* Notification Box */
+    .notification-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px;
+        background: rgba(23, 162, 184, 0.05);
+        border-radius: 6px;
+        border-left: 4px solid var(--info-color);
+    }
+    
+    .notification-icon {
+        color: var(--info-color);
+        font-size: 20px;
+        margin-top: 2px;
+    }
+    
+    .notification-content h6 {
+        color: var(--info-color);
+        margin-bottom: 5px;
+        font-weight: 600;
+    }
+    
+    .notification-content p {
+        color: var(--text-secondary);
+        font-size: 14px;
+        margin: 0;
+    }
+    
+    /* Buttons */
+    .form-actions {
+        margin-top: 30px;
+    }
+    
+    .btn-submit, .btn-cancel {
+        padding: 14px 30px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 16px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+        min-width: 200px;
+    }
+    
+    .btn-submit {
+        background: var(--primary-color);
+        color: white;
+    }
+    
+    .btn-submit:hover {
+        background: var(--primary-dark);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-light);
+    }
+    
+    .btn-cancel {
+        background: white;
+        color: var(--text-secondary);
+        border: 2px solid var(--border-color);
+        margin-left: 15px;
+    }
+    
+    .btn-cancel:hover {
+        background: var(--secondary-color);
+        color: var(--text-primary);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-light);
+    }
+    
+    /* Login Link */
+    .login-link {
+        color: var(--text-secondary);
+        font-size: 15px;
+    }
+    
+    .login-link a {
+        color: var(--primary-color);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+    
+    /* Modal Styling */
+    .btn-modal-primary {
+        background: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 4px;
+        font-weight: 600;
+        transition: background 0.3s ease;
+    }
+    
+    .btn-modal-primary:hover {
+        background: var(--primary-dark);
+        color: white;
+    }
+    
+    .btn-modal-secondary {
+        background: var(--secondary-color);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-color);
+        padding: 8px 20px;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-modal-secondary:hover {
+        background: #e9ecef;
+        color: var(--text-primary);
+    }
+    
+    .terms-section {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+    
+    .terms-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+    
+    .terms-section h6 {
+        color: var(--primary-color);
+        margin-bottom: 8px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .terms-section p {
+        color: var(--text-secondary);
+        margin: 0;
+        padding-left: 34px;
+    }
+    
+    /* Alerts */
+    .alert {
+        border-radius: 6px;
+        border: none;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+    }
+    
+    .alert-success {
+        background: rgba(40, 167, 69, 0.1);
+        color: var(--success-color);
+        border-left: 4px solid var(--success-color);
+    }
+    
+    .alert-danger {
+        background: rgba(220, 53, 69, 0.1);
+        color: var(--danger-color);
+        border-left: 4px solid var(--danger-color);
+    }
+    
+    .alert-info {
+        background: rgba(23, 162, 184, 0.1);
+        color: var(--info-color);
+        border-left: 4px solid var(--info-color);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .register-form {
+            padding: 25px 20px;
+            margin: 20px 0;
+        }
+        
+        .section-content {
+            padding: 20px;
+        }
+        
+        .form-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .btn-submit, .btn-cancel {
+            width: 100%;
+            margin: 0;
+        }
+        
+        .image-previews .col-md-6 {
+            margin-bottom: 15px;
+        }
+        
+        .image-previews .col-md-6:last-child {
+            margin-bottom: 0;
+        }
+    }
+</style>
+
+<!-- JavaScript for Image Preview and Form Enhancements -->
+<script>
+    // Initialize when document is ready
+    document.addEventListener('DOMContentLoaded', function() {
+        // Image preview for profile image
+        const profileInput = document.getElementById('{{ form.profile_image.id_for_label }}');
+        const bannerInput = document.getElementById('{{ form.banner_image.id_for_label }}');
+        
+        // Setup file input for profile image
+        if (profileInput) {
+            profileInput.addEventListener('change', function(e) {
+                handleFileSelect(this, 'profile');
+            });
+        }
+        
+        // Setup file input for banner image
+        if (bannerInput) {
+            bannerInput.addEventListener('change', function(e) {
+                handleFileSelect(this, 'banner');
+            });
+        }
+        
+        // Handle file selection
+        function handleFileSelect(input, type) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            // Update file name display
+            const fileInfo = input.nextElementSibling;
+            const fileName = fileInfo.querySelector('.file-name');
+            if (fileName) {
+                fileName.textContent = file.name;
+                fileName.style.color = '#333';
+            }
+            
+            // Preview image
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewId = type === 'profile' ? 'profileImagePreview' : 'bannerImagePreview';
+                const preview = document.getElementById(previewId);
+                const placeholder = preview.parentElement.querySelector('.preview-placeholder');
+                
+                if (preview) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                
+                if (placeholder) {
+                    placeholder.style.display = 'none';
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // Password strength indicator
+        const passwordInput = document.getElementById('{{ form.password.id_for_label }}');
+        const confirmInput = document.getElementById('{{ form.confirm_password.id_for_label }}');
+        
+        if (passwordInput && confirmInput) {
+            passwordInput.addEventListener('input', checkPasswordStrength);
+            confirmInput.addEventListener('input', checkPasswordMatch);
+        }
+        
+        function checkPasswordStrength() {
+            const password = passwordInput.value;
+            const strengthIndicator = document.getElementById('password-strength');
+            
+            if (!strengthIndicator) {
+                createPasswordStrengthIndicator();
+            }
+            
+            let strength = 0;
+            let feedback = '';
+            
+            // Check length
+            if (password.length >= 8) strength += 25;
+            
+            // Check for uppercase
+            if (/[A-Z]/.test(password)) strength += 25;
+            
+            // Check for lowercase
+            if (/[a-z]/.test(password)) strength += 25;
+            
+            // Check for numbers
+            if (/\d/.test(password)) strength += 25;
+            
+            // Update strength indicator
+            updateStrengthIndicator(strength);
+        }
+        
+        function createPasswordStrengthIndicator() {
+            const indicator = document.createElement('div');
+            indicator.id = 'password-strength';
+            indicator.className = 'password-strength';
+            indicator.innerHTML = `
+                <div class="strength-bar">
+                    <div class="strength-fill"></div>
+                </div>
+                <div class="strength-text"></div>
+            `;
+            passwordInput.parentNode.appendChild(indicator);
+            
+            // Add CSS for strength indicator
+            const style = document.createElement('style');
+            style.textContent = `
+                .password-strength {
+                    margin-top: 5px;
+                }
+                .strength-bar {
+                    height: 5px;
+                    background: #e0e0e0;
+                    border-radius: 3px;
+                    overflow: hidden;
+                    margin-bottom: 3px;
+                }
+                .strength-fill {
+                    height: 100%;
+                    width: 0%;
+                    transition: width 0.3s ease;
+                    border-radius: 3px;
+                }
+                .strength-text {
+                    font-size: 12px;
+                    color: #666;
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        function updateStrengthIndicator(strength) {
+            const fill = document.querySelector('.strength-fill');
+            const text = document.querySelector('.strength-text');
+            
+            if (!fill || !text) return;
+            
+            fill.style.width = strength + '%';
+            
+            if (strength < 50) {
+                fill.style.background = '#dc3545';
+                text.textContent = 'Weak password';
+            } else if (strength < 75) {
+                fill.style.background = '#ffc107';
+                text.textContent = 'Moderate password';
+            } else {
+                fill.style.background = '#28a745';
+                text.textContent = 'Strong password';
+            }
+        }
+        
+        function checkPasswordMatch() {
+            const password = passwordInput.value;
+            const confirm = confirmInput.value;
+            
+            if (confirm === '') return;
+            
+            if (password !== confirm) {
+                confirmInput.style.borderColor = '#dc3545';
+                confirmInput.style.boxShadow = '0 0 0 0.2rem rgba(220, 53, 69, 0.25)';
+            } else {
+                confirmInput.style.borderColor = '#28a745';
+                confirmInput.style.boxShadow = '0 0 0 0.2rem rgba(40, 167, 69, 0.25)';
+            }
+        }
+        
+        // Form validation before submission
+        const form = document.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            const terms = document.getElementById('terms');
+            if (!terms.checked) {
+                e.preventDefault();
+                showNotification('Please agree to the Terms and Conditions to continue.', 'warning');
+                return false;
+            }
+            
+            // Check if passwords match
+            const password = passwordInput.value;
+            const confirm = confirmInput.value;
+            
+            if (password !== confirm) {
+                e.preventDefault();
+                showNotification('Passwords do not match. Please check and try again.', 'error');
+                return false;
+            }
+        });
+        
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'error' ? 'danger' : 'warning'} alert-dismissible fade show`;
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            `;
+            
+            // Insert at the top of the form
+            const form = document.querySelector('form');
+            if (form) {
+                form.insertBefore(notification, form.firstChild);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+        }
+    });
+</script>
+{% endblock %}

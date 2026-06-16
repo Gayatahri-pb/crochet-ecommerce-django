@@ -1,0 +1,853 @@
+{% extends 'adminbase.html' %}
+{% block main %}
+
+<style>
+    /* Seller Cards Styling */
+    .sellers-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+    
+    .seller-card {
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 1px solid var(--gray-medium);
+    }
+    
+    .seller-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+    }
+    
+    .seller-banner {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        background-color: var(--primary-light);
+    }
+    
+    .seller-content {
+        padding: 20px;
+    }
+    
+    .seller-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--gray-medium);
+    }
+    
+    .seller-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid white;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .seller-info h4 {
+        font-size: 18px;
+        color: var(--dark-color);
+        margin-bottom: 5px;
+        font-weight: 600;
+    }
+    
+    .seller-info small {
+        color: var(--gray-dark);
+        font-size: 13px;
+    }
+    
+      .seller-bio {
+        color: var(--dark-color);
+        margin: 15px 0;
+        line-height: 1.5;
+        font-size: 14px;
+        /* REMOVED the truncation lines (-webkit-line-clamp, etc) to allow expansion */
+        position: relative;
+    }
+
+    /* The truncated state (applied via JS) */
+    .seller-bio.truncated {
+        max-height: 60px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+
+    /* The View More/Less Link Styling */
+    .bio-toggle-btn {
+        display: block; /* Hidden by default via JS logic */
+        margin-top: 5px;
+        color: var(--primary-color);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .bio-toggle-btn:hover {
+        text-decoration: underline;
+        color: var(--primary-dark);
+    }
+    
+    .seller-details {
+        background-color: var(--gray-light);
+        border-radius: 8px;
+        padding: 15px;
+        margin: 15px 0;
+    }
+    
+    .detail-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--gray-medium);
+    }
+    
+    .detail-item:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-label {
+        color: var(--gray-dark);
+        font-weight: 500;
+        font-size: 13px;
+    }
+    
+    .detail-value {
+        color: var(--dark-color);
+        font-weight: 600;
+        font-size: 13px;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 5px;
+    }
+    
+    .status-approved {
+        background-color: rgba(76, 175, 80, 0.1);
+        color: var(--success-color);
+        border: 1px solid rgba(76, 175, 80, 0.3);
+    }
+    
+    .status-pending {
+        background-color: rgba(255, 152, 0, 0.1);
+        color: var(--warning-color);
+        border: 1px solid rgba(255, 152, 0, 0.3);
+    }
+    
+    .status-rejected {
+        background-color: rgba(244, 67, 54, 0.1);
+        color: var(--danger-color);
+        border: 1px solid rgba(244, 67, 54, 0.3);
+    }
+    
+    .seller-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid var(--gray-medium);
+    }
+    
+    .btn-sm {
+        padding: 8px 15px;
+        font-size: 13px;
+        border-radius: 6px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        min-width: 100px;
+    }
+    
+    .btn-sm.btn-approve {
+        background-color: var(--success-color);
+        color: white;
+    }
+    
+    .btn-sm.btn-approve:hover {
+        background-color: #388e3c;
+        transform: translateY(-2px);
+        box-shadow: 0 3px 8px rgba(76, 175, 80, 0.3);
+    }
+    
+    .btn-sm.btn-reject {
+        background-color: var(--danger-color);
+        color: white;
+    }
+    
+    .btn-sm.btn-reject:hover {
+        background-color: #d32f2f;
+        transform: translateY(-2px);
+        box-shadow: 0 3px 8px rgba(244, 67, 54, 0.3);
+    }
+    
+    .btn-sm.btn-view {
+        background-color: var(--primary-color);
+        color: white;
+    }
+    
+    .btn-sm.btn-view:hover {
+        background-color: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 3px 8px rgba(106, 168, 155, 0.3);
+    }
+    
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 60px 20px;
+        background-color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: var(--gray-medium);
+        margin-bottom: 20px;
+    }
+    
+    .empty-state h4 {
+        color: var(--gray-dark);
+        margin-bottom: 10px;
+        font-size: 20px;
+    }
+    
+    .empty-state p {
+        color: var(--gray-dark);
+        max-width: 400px;
+        margin: 0 auto;
+    }
+    
+    .section-title h3 {
+        color: var(--primary-color);
+        font-size: 22px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--primary-light);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-title h3 i {
+        color: var(--primary-color);
+    }
+    
+    /* Modal Styling */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        overflow-y: auto;
+    }
+    
+    .modal-content {
+        background-color: white;
+        margin: 50px auto;
+        padding: 0;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 1000px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        animation: modalSlideIn 0.3s ease;
+    }
+    
+    @keyframes modalSlideIn {
+        from {
+            transform: translateY(-30px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    .modal-header {
+        padding: 20px 25px;
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        color: white;
+        border-radius: 12px 12px 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .modal-header h2 {
+        font-size: 24px;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .close-modal {
+        color: white;
+        font-size: 30px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .close-modal:hover {
+        opacity: 0.8;
+        transform: scale(1.1);
+    }
+    
+    .modal-body {
+        padding: 25px;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    
+    /* Seller Profile in Modal */
+    .modal-profile-header {
+        display: flex;
+        gap: 25px;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid var(--gray-light);
+    }
+    
+    .modal-avatar {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid var(--primary-light);
+    }
+    
+    .modal-profile-info h3 {
+        font-size: 28px;
+        color: var(--dark-color);
+        margin-bottom: 10px;
+    }
+    
+    .modal-profile-info p {
+        color: var(--gray-dark);
+        margin: 5px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .modal-profile-info i {
+        width: 20px;
+        color: var(--primary-color);
+    }
+    
+    /* Stats Cards in Modal */
+    .modal-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .modal-stat-card {
+        background: linear-gradient(135deg, var(--primary-light), white);
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        border: 1px solid var(--gray-medium);
+    }
+    
+    .modal-stat-card h4 {
+        font-size: 28px;
+        color: var(--primary-color);
+        margin-bottom: 5px;
+    }
+    
+    .modal-stat-card p {
+        color: var(--gray-dark);
+        font-size: 14px;
+    }
+    
+    /* Products Grid in Modal */
+    .modal-products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+    }
+    
+    .modal-product-card {
+        background-color: var(--gray-light);
+        border-radius: 8px;
+        overflow: hidden;
+        border: 1px solid var(--gray-medium);
+    }
+    
+    .modal-product-image {
+        height: 120px;
+        background-color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    
+    .modal-product-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .modal-product-info {
+        padding: 10px;
+    }
+    
+    .modal-product-info h5 {
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+    
+    .modal-product-info p {
+        font-size: 12px;
+        color: var(--gray-dark);
+    }
+    
+    /* Reviews in Modal */
+    .modal-reviews-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .modal-review-item {
+        background-color: var(--gray-light);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    
+    .modal-review-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+    
+    .modal-review-rating {
+        color: #f39c12;
+    }
+    
+    .modal-review-text {
+        font-size: 14px;
+        color: var(--dark-color);
+    }
+    
+    .modal-review-product {
+        font-size: 12px;
+        color: var(--primary-color);
+        margin-top: 5px;
+    }
+    
+    @media (max-width: 768px) {
+        .sellers-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .seller-header {
+            flex-direction: column;
+            text-align: center;
+            gap: 10px;
+        }
+        
+        .seller-actions {
+            flex-direction: column;
+        }
+        
+        .btn-sm {
+            width: 100%;
+        }
+        
+        .modal-profile-header {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .modal-stats-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+    
+    /* Custom status styling to match your existing CSS */
+    .status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .status.approved {
+        background-color: #e8f5e9;
+        color: var(--success-color);
+        border: 1px solid #c8e6c9;
+    }
+    
+    .status.pending {
+        background-color: #fff8e1;
+        color: var(--warning-color);
+        border: 1px solid #ffe0b2;
+    }
+    
+    .status.rejected {
+        background-color: #ffebee;
+        color: var(--danger-color);
+        border: 1px solid #ffcdd2;
+    }
+</style>
+
+<div class="section-title">
+    <h3><i class="fas fa-user-check"></i> Seller Approval</h3>
+</div>
+
+<div class="sellers-grid">
+    {% for s in sellers %}
+    <div class="seller-card">
+        {% if s.banner_image %}
+        <img src="{{ s.banner_image.url }}" class="seller-banner" alt="{{ s.shop_name }} banner">
+        {% else %}
+        <div class="seller-banner" style="background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));"></div>
+        {% endif %}
+        
+        <div class="seller-content">
+            <div class="seller-header">
+                {% if s.profile_image %}
+                <img src="{{ s.profile_image.url }}" class="seller-avatar" alt="{{ s.shop_name }} profile">
+                {% else %}
+                <div class="seller-avatar" style="background-color: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold;">
+                    {{ s.shop_name|first|upper }}
+                </div>
+                {% endif %}
+                
+                <div class="seller-info">
+                    <h4>{{ s.shop_name }}</h4>
+                    <small>{{ s.login_id.email }}</small>
+                </div>
+            </div>
+            
+                        <p class="seller-bio" id="bio-{{ s.id }}">
+                {{ s.bio|default:"No bio provided" }}
+            </p>
+            
+            <!-- Container for the View More/Less link -->
+            <a class="bio-toggle-btn" id="btn-{{ s.id }}" onclick="toggleBio('{{ s.id }}')"></a>
+            
+            <div class="seller-details">
+                <div class="detail-item">
+                    <span class="detail-label">Phone:</span>
+                    <span class="detail-value">{{ s.phone|default:"Not provided" }}</span>
+                </div>
+                
+                <div class="detail-item">
+                    <span class="detail-label">Joined:</span>
+                    <span class="detail-value">{{ s.joined_at|date:"d M Y" }}</span>
+                </div>
+                
+                <div class="detail-item">
+                    <span class="detail-label">Status:</span>
+                    <span class="status 
+                        {% if s.approval_status == 'APPROVED' %}approved
+                        {% elif s.approval_status == 'REJECTED' %}rejected
+                        {% else %}pending{% endif %}">
+                        {{ s.approval_status|title }}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="seller-actions">
+                <button onclick="viewSellerDetails({{ s.id }})" class="btn btn-sm btn-view">
+                    <i class="fas fa-eye"></i> View More
+                </button>
+                
+                {% if s.approval_status == 'pending' or s.approval_status == 'REJECTED' %}
+                <a href="{% url 'approve_seller' s.id %}" class="btn btn-sm btn-approve">
+                    <i class="fas fa-check-circle"></i> Approve
+                </a>
+                {% endif %}
+                
+                {% if s.approval_status == 'APPROVED' %}
+                <a href="{% url 'reject_seller' s.id %}" class="btn btn-sm btn-reject">
+                    <i class="fas fa-times-circle"></i> Reject
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <i class="fas fa-store"></i>
+        <h4>No Sellers Found</h4>
+        <p>There are no seller accounts pending approval at the moment.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Seller Details Modal -->
+<div id="sellerModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-store"></i> <span id="modalShopName">Seller Details</span></h2>
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <div id="modalContent">
+                <!-- Content will be loaded dynamically -->
+                <div style="text-align: center; padding: 50px;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 40px; color: var(--primary-color);"></i>
+                    <p style="margin-top: 20px;">Loading seller details...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewSellerDetails(sellerId) {
+    // Show modal with loading spinner
+    document.getElementById('sellerModal').style.display = 'block';
+    
+    // Fetch seller details
+    fetch(`/get-seller-details/${sellerId}/`)
+        .then(response => response.json())
+        .then(data => {
+            updateModalContent(data);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('modalContent').innerHTML = `
+                <div style="text-align: center; padding: 50px; color: var(--danger-color);">
+                    <i class="fas fa-exclamation-circle" style="font-size: 40px;"></i>
+                    <p style="margin-top: 20px;">Error loading seller details. Please try again.</p>
+                </div>
+            `;
+        });
+}
+
+function updateModalContent(data) {
+    const seller = data.seller;
+    const stats = data.statistics;
+    
+    // Update modal header
+    document.getElementById('modalShopName').textContent = seller.shop_name;
+    
+    // Generate stars for rating
+    const fullStars = Math.floor(stats.avg_rating);
+    const halfStar = stats.avg_rating % 1 >= 0.5;
+    let starsHtml = '';
+    for (let i = 1; i <= 5; i++) {
+        if (i <= fullStars) {
+            starsHtml += '<i class="fas fa-star"></i>';
+        } else if (i === fullStars + 1 && halfStar) {
+            starsHtml += '<i class="fas fa-star-half-alt"></i>';
+        } else {
+            starsHtml += '<i class="far fa-star"></i>';
+        }
+    }
+    
+    // Products HTML
+    let productsHtml = '';
+    if (data.products && data.products.length > 0) {
+        data.products.forEach(product => {
+            productsHtml += `
+                <div class="modal-product-card">
+                    <div class="modal-product-image">
+                        ${product.image ? 
+                            `<img src="${product.image}" alt="${product.name}">` : 
+                            '<i class="fas fa-image" style="font-size: 40px; color: var(--gray-medium);"></i>'}
+                    </div>
+                    <div class="modal-product-info">
+                        <h5>${product.name}</h5>
+                        <p>₹${product.price} | Stock: ${product.stock}</p>
+                        <span class="status ${product.status === 'ACTIVE' ? 'approved' : 'pending'}">${product.status}</span>
+                    </div>
+                </div>
+            `;
+        });
+    } else {
+        productsHtml = '<p style="color: var(--gray-dark);">No products found</p>';
+    }
+    
+    // Reviews HTML
+    let reviewsHtml = '';
+    if (data.recent_reviews && data.recent_reviews.length > 0) {
+        data.recent_reviews.forEach(review => {
+            let reviewStars = '';
+            for (let i = 1; i <= 5; i++) {
+                reviewStars += i <= review.rating ? 
+                    '<i class="fas fa-star"></i>' : 
+                    '<i class="far fa-star"></i>';
+            }
+            
+            reviewsHtml += `
+                <div class="modal-review-item">
+                    <div class="modal-review-header">
+                        <strong>${review.customer}</strong>
+                        <span class="modal-review-rating">${reviewStars}</span>
+                    </div>
+                    <div class="modal-review-text">${review.review}</div>
+                    <div class="modal-review-product">Product: ${review.product} | ${review.date}</div>
+                </div>
+            `;
+        });
+    } else {
+        reviewsHtml = '<p style="color: var(--gray-dark);">No reviews yet</p>';
+    }
+    
+    // Complete modal HTML
+    document.getElementById('modalContent').innerHTML = `
+        <!-- Profile Header -->
+        <div class="modal-profile-header">
+            ${seller.profile_image ? 
+                `<img src="${seller.profile_image}" class="modal-avatar" alt="${seller.shop_name}">` : 
+                `<div class="modal-avatar" style="background-color: var(--primary-color); color: white; display: flex; align-items: center; justify-content: center; font-size: 40px;">
+                    ${seller.shop_name.charAt(0).toUpperCase()}
+                </div>`
+            }
+            <div class="modal-profile-info">
+                <h3>${seller.shop_name}</h3>
+                <p><i class="fas fa-envelope"></i> ${seller.email}</p>
+                <p><i class="fas fa-phone"></i> ${seller.phone}</p>
+                <p><i class="fas fa-calendar"></i> Joined: ${seller.joined_at}</p>
+                <p><i class="fas fa-tag"></i> Customization: ${seller.customization}</p>
+                <span class="status ${seller.approval_status === 'APPROVED' ? 'approved' : seller.approval_status === 'REJECTED' ? 'rejected' : 'pending'}">${seller.approval_status}</span>
+            </div>
+        </div>
+        
+        <!-- Statistics -->
+        <div class="modal-stats-grid">
+            <div class="modal-stat-card">
+                <h4>${stats.total_products}</h4>
+                <p>Total Products</p>
+                <small>${stats.active_products} Active</small>
+            </div>
+            <div class="modal-stat-card">
+                <h4>${stats.total_orders}</h4>
+                <p>Total Orders</p>
+            </div>
+            <div class="modal-stat-card">
+                <h4>₹${stats.total_revenue.toFixed(2)}</h4>
+                <p>Total Revenue</p>
+            </div>
+            <div class="modal-stat-card">
+                <h4>${stats.avg_rating.toFixed(1)}</h4>
+                <p>Avg Rating</p>
+                <div style="color: #f39c12;">${starsHtml}</div>
+                <small>${stats.total_reviews} reviews</small>
+            </div>
+        </div>
+        
+        <!-- Products Section -->
+        <div style="margin: 25px 0;">
+            <h4 style="color: var(--primary-color); margin-bottom: 15px;">
+                <i class="fas fa-box"></i> Products
+            </h4>
+            <div class="modal-products-grid">
+                ${productsHtml}
+            </div>
+        </div>
+        
+        <!-- Reviews Section -->
+        <div style="margin: 25px 0;">
+            <h4 style="color: var(--primary-color); margin-bottom: 15px;">
+                <i class="fas fa-star"></i> Recent Reviews
+            </h4>
+            <div class="modal-reviews-list">
+                ${reviewsHtml}
+            </div>
+        </div>
+    `;
+}
+
+function closeModal() {
+    document.getElementById('sellerModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('sellerModal');
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeModal();
+    }
+});
+// Function to toggle Bio visibility
+function toggleBio(sellerId) {
+    const bioElement = document.getElementById(`bio-${sellerId}`);
+    const btnElement = document.getElementById(`btn-${sellerId}`);
+    
+    if (bioElement.classList.contains('truncated')) {
+        // Expand
+        bioElement.classList.remove('truncated');
+        btnElement.textContent = 'View Less';
+    } else {
+        // Collapse
+        bioElement.classList.add('truncated');
+        btnElement.textContent = 'View More';
+    }
+}
+
+// Initialize Bios on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const bios = document.querySelectorAll('.seller-bio');
+    
+    bios.forEach(bio => {
+        // Get the seller ID from the element ID (format: bio-123)
+        const sellerId = bio.id.split('-')[1];
+        const btn = document.getElementById(`btn-${sellerId}`);
+        
+        if (btn) {
+            // Check if scrollHeight is greater than the visible max-height (60px)
+            if (bio.scrollHeight > 60) {
+                // Add truncation class and show button
+                bio.classList.add('truncated');
+                btn.style.display = 'inline-block';
+                btn.textContent = 'View More';
+            } else {
+                // Text is short, hide the button completely
+                btn.style.display = 'none';
+            }
+        }
+    });
+});
+</script>
+
+{% endblock %}

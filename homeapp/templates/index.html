@@ -1,0 +1,643 @@
+{% extends 'indexnav.html' %}
+{% load static %}
+{% block main %}
+<aside id="colorlib-hero">
+    <div class="flexslider">
+        <ul class="slides">
+            <li style="background-image: url({% static 'indexstyle/images/p1.png' %});">
+                <div class="overlay"></div>
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-6 offset-sm-3 text-center slider-text">
+                            <div class="slider-text-inner">
+                                <div class="desc">
+                                    <h1 class="head-1">Beautiful</h1>
+                                    <h2 class="head-2">Crochet</h2>
+                                    <h2 class="head-3">Products</h2>
+                                    <p class="category"><span>Handmade clothing, accessories & toys crafted with love</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </li>
+            <li style="background-image: url({% static 'indexstyle/images/p22.jpg' %});">
+                <div class="overlay"></div>
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-6 offset-sm-3 text-center slider-text">
+                            <div class="slider-text-inner">
+                                <div class="desc">
+                                    <h1 class="head-1">Essential</h1>
+                                    <h2 class="head-2">Crochet</h2>
+                                    <h2 class="head-3">Tools</h2>
+                                    <p class="category"><span>Hooks, yarns and accessories for every crochet creator</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </li>
+            <li style="background-image: url({% static 'indexstyle/images/t22.png' %});">
+                <div class="overlay"></div>
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-sm-6 offset-sm-3 text-center slider-text">
+                            <div class="slider-text-inner">
+                                <div class="desc">
+                                    <h1 class="head-1">Learn</h1>
+                                    <h2 class="head-2">Crochet</h2>
+                                    <h2 class="head-3">Tutorials</h2>
+                                    <p class="category"><span>Step-by-step guides to help you create your own crochet pieces</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+</aside>
+
+<div class="colorlib-intro">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-12 text-center">
+                <h3 class="intro">“From simple yarn to something beautiful”</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="colorlib-product">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-6 text-center">
+                <div class="featured">
+                    <div class="overlay"></div>
+                    <a href="#" class="featured-img" style="background-image: url({% static 'indexstyle/images/cus.png' %});"></a>
+                    <div class="desc">
+                        <h2><a href="#">Custom Crochet Creations</a></h2>
+                        <p>Create personalized handmade crochet items just for you.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 text-center">
+                <div class="featured">
+                    <a href="#" class="featured-img" style="background-image: url({% static 'indexstyle/images/learn.png' %});"></a>
+                    <div class="desc">
+                        <h2><a href="#">Learn Crochet With Us</a></h2>
+                        <p>Step-by-step tutorials for beginners and crochet lovers.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="colorlib-product">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12 text-left">
+                <div class="featured">
+                    <div class="overlay"></div>
+                    <a class="featured-img" style="background-image: url({% static 'indexstyle/images/f1.jpg' %}); height:420px; display:block;"></a>
+                    <div class="desc" style="top:50%; transform:translateY(-50%); position:absolute; width:50%; left:80px; text-align:left;">
+                        <h1 style="color:white; font-size:44px;">
+                            Why Choose COZY LOOPS?
+                        </h1>
+                        <h2 style="color:white; font-size:22px;">
+                            Our platform brings crochet lovers together in one creative space. We offer high-quality handmade crochet products, easy beginner tutorials, and the opportunity for creators to sell their own crochet items. With customization options, you can request designs, colors, and styles that perfectly match your needs.
+                        </h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="colorlib-product">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-8 offset-sm-2 text-center colorlib-heading">
+                <h2>OUR COLLECTION</h2>
+            </div>
+        </div>
+        <div class="row row-pb-md">
+            <div class="col-lg-3 col-md-6 mb-4 d-flex">
+                <div class="category-card border p-3">
+                    <img src="{% static 'indexstyle/images/cloths.png' %}" class="img-fluid mb-3" alt="">
+                    <h5>Clothing & Wearables</h5>
+                    <p>Cozy handmade crochet outfits</p>
+                   
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4 d-flex">
+                <div class="category-card border p-3">
+                    <img src="{% static 'indexstyle/images/accessories.png' %}" class="img-fluid mb-3" alt="">
+                    <h5>Accessories</h5>
+                    <p>Handcrafted bags & headbands</p>
+                    
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4 d-flex">
+                <div class="category-card border p-3">
+                    <img src="{% static 'indexstyle/images/pet.png' %}" class="img-fluid mb-3" alt="">
+                    <h5>Pet Accessories</h5>
+                    <p>Cute crochet for your furry friends</p>
+                    
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4 d-flex">
+                <div class="category-card border p-3">
+                    <img src="{% static 'indexstyle/images/custom.png' %}" class="img-fluid mb-3" alt="">
+                    <h5>Gifts & Custom</h5>
+                    <p>Personalized handmade creations</p>
+                    
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4 d-flex">
+                <div class="category-card border p-3">
+                    <img src="{% static 'indexstyle/images/toys.png' %}" class="img-fluid mb-3" alt="">
+                    <h5>Toys & Amigurumi</h5>
+                    <p>Adorable handmade crochet toys</p>
+                    
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4 d-flex">
+                <div class="category-card border p-3">
+                    <img src="{% static 'indexstyle/images/baby.png' %}" class="img-fluid mb-3" alt="">
+                    <h5>Baby Essentials</h5>
+                    <p>Soft, safe & cozy baby crochet items</p>
+                   
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4 d-flex">
+                <div class="category-card border p-3">
+                    <img src="{% static 'indexstyle/images/tools.png' %}" class="img-fluid mb-3" alt="">
+                    <h5>Crochet Tools</h5>
+                    <p>Hooks, yarn, stitch markers and other crochet essentials</p>
+                    
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4 d-flex">
+                <div class="category-card border p-3">
+                    <img src="{% static 'indexstyle/images/thread.png' %}" class="img-fluid mb-3" alt="">
+                    <h5>Yarn & Threads</h5>
+                    <p>Soft yarns and threads in beautiful vibrant colors</p>
+                    
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <p><a href="{% url 'login' %}" class="btn btn-primary btn-lg">Shop All Products</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="colorlib-product">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12 text-left">
+                <div class="featured">
+                    <div class="overlay"></div>
+                    <a class="featured-img" style="background-image: url({% static 'indexstyle/images/h4.jpg' %}); height:420px; display:block;"></a>
+                    <div class="desc" style="top:50%; transform:translateY(-50%); position:absolute; width:50%; left:80px; text-align:left;">
+                        <h1 style="color:#8B4513; font-size:44px;">
+                            Are You New to Crochet?
+                        </h1>
+                        <h2 style="color:#8B4513; font-size:22px;">
+                            Watch our beginner-friendly crochet tutorials and learn how to create
+                            beautiful handmade pieces step by step.
+                        </h2>
+                        <p>
+                            <a href="#tutorials-section" class="btn btn-primary">Explore Tutorials</a
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Tutorial Videos Section - Added after Trusted Partners -->
+<!-- Tutorial Videos Section - After Trusted Partners -->
+ <!-- Tutorial Videos Section - After Trusted Partners -->
+<div class="colorlib-tutorials" id="tutorials-section" style="padding: 5em 0; background:#FFF5E1;">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-8 offset-sm-2 text-center colorlib-heading">
+               <h2 style="color: #4A2C1D;">Learn Crochet with Our Tutorials</h2>
+<p style="color: #4A2C1D;">Watch these beginner-friendly videos to start your crochet journey</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            {% for tutorial in tutorials %}
+            <div class="col-md-4">
+                <div class="tutorial-card" style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 30px;">
+                    <div class="video-thumbnail" style="position: relative; cursor: pointer;" onclick="playVideo('{{ tutorial.video_url.url }}', this)">
+                        {% if tutorial.video_url %}
+                            <!-- Video thumbnail - you can add a thumbnail image field to your tutorial model -->
+                            <video width="100%" height="200" style="object-fit: cover; background: #000;" preload="metadata">
+                                <source src="{{ tutorial.video_url.url }}#t=0.1" type="video/mp4">
+                            </video>
+                        {% else %}
+                            <img src="{% static 'indexstyle/images/tutorial-placeholder.jpg' %}" alt="{{ tutorial.title }}" style="width: 100%; height: 200px; object-fit: cover;">
+                        {% endif %}
+                        
+                        <!-- Play button overlay -->
+                        <div class="play-button" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; background: rgba(106, 168, 155, 0.9); border-radius: 50%; display: flex; align-items: center; justify-content: center; pointer-events: none;">
+                            <i class="fas fa-play" style="color: white; font-size: 24px;"></i>
+                        </div>
+                        
+                        <!-- Video duration badge -->
+                        <div style="position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.7); color: white; padding: 3px 8px; border-radius: 4px; font-size: 12px;">
+                            15 min
+                        </div>
+                    </div>
+                    
+                    <div class="video-info" style="padding: 20px;">
+                        <h4 style="margin-bottom: 10px; color: #333;">{{ tutorial.title }}</h4>
+                        <p style="color: #666; margin-bottom: 15px;">{{ tutorial.description|truncatechars:80 }}</p>
+                        <div class="video-meta" style="display: flex; justify-content: space-between; color: #999; font-size: 14px;">
+                            <span><i class="far fa-calendar"></i> {{ tutorial.created|date:"M d, Y" }}</span>
+                            <span><i class="far fa-eye"></i> 1.2k views</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center">
+                <p>No tutorials available at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- View More Button -->
+        <div class="row">
+            <div class="col-md-12 text-center">
+                <a href="{% url 'login' %}" class="btn btn-primary btn-lg" style="padding: 12px 40px;">
+                    <i class="fas fa-video" style="margin-right: 8px;"></i>Please login to view all Tutorials
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Video Player Modal -->
+<div id="videoModal" style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9);">
+    <div style="position: relative; width: 90%; max-width: 900px; margin: 50px auto;">
+        <span onclick="closeVideoModal()" style="position: absolute; right: -30px; top: -30px; color: white; font-size: 40px; cursor: pointer; z-index: 10000;">&times;</span>
+        <video id="modalVideo" width="100%" height="auto" controls style="border-radius: 8px;">
+            <source src="" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+</div>
+<!-- Feedback Section -->
+<div class="colorlib-feedback" style="padding: 5em 0;background: #F4C6B8;>
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-8 offset-sm-2 text-center colorlib-heading">
+                <h2 style="color: white;">We'd Love to Hear From You</h2>
+                <p style="color: rgba(255,255,255,0.9);">Your feedback helps us improve and serve you better</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+                <div class="feedback-form" style="background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" style="padding: 15px; border-radius: 8px; margin-bottom: 20px; {% if message.tags == 'success' %}background: #d4edda; color: #155724; border: 1px solid #c3e6cb;{% endif %}">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <form method="POST" action="{% url 'submit_feedback' %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group" style="margin-bottom: 20px;">
+                                    <label for="name" style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Your Name *</label>
+                                    <input type="text" class="form-control" id="name" name="name" required style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px;">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group" style="margin-bottom: 20px;">
+                                    <label for="email" style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Email Address *</label>
+                                    <input type="email" class="form-control" id="email" name="email" required style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px;">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 20px;">
+                            <label for="title" style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Feedback Title *</label>
+                            <input type="text" class="form-control" id="title" name="title" required style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px;" placeholder="e.g., Product Suggestion, Website Issue, General Feedback">
+                        </div>
+                        
+                        <div class="form-group" style="margin-bottom: 25px;">
+                            <label for="message" style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Your Message *</label>
+                            <textarea class="form-control" id="message" name="message" rows="5" required style="width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; resize: vertical;" placeholder="Please share your thoughts, suggestions, or concerns..."></textarea>
+                        </div>
+                        
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg" style="background: #f8b500; border: none; padding: 14px 40px; font-size: 16px; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.3s ease;">
+                                <i class="fas fa-paper-plane" style="margin-right: 8px;"></i> Submit Feedback
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="colorlib-partner">
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-8 offset-sm-2 text-center colorlib-heading colorlib-heading-sm">
+                <h2>Trusted Partners</h2>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col partner-col text-center">
+                <img src="{% static 'indexstyle/images/brand2.jpg' %}" class="img-fluid">
+            </div>
+            <div class="col partner-col text-center">
+                <img src="{% static 'indexstyle/images/brand5.jpg' %}" class="img-fluid">
+            </div>
+            <div class="col partner-col text-center">
+                <img src="{% static 'indexstyle/images/brand6.png' %}" class="img-fluid">
+            </div>
+            <div class="col partner-col text-center">
+                <img src="{% static 'indexstyle/images/brand4.jpg' %}" class="img-fluid">
+            </div>
+            <div class="col partner-col text-center">
+                <img src="{% static 'indexstyle/images/brand3.png' %}" class="img-fluid">
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+    .form-control:focus {
+        outline: none;
+        border-color: #6aa89b !important;
+        box-shadow: 0 0 0 3px rgba(106, 168, 155, 0.1);
+    }
+    
+    .btn-primary:hover {
+        background: #e0a000 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(248, 181, 0, 0.3);
+    }
+    
+    .alert {
+        animation: slideDown 0.3s ease;
+    }
+    
+    @keyframes slideDown {
+        from {
+            transform: translateY(-20px);
+            opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .feedback-form {
+            padding: 25px !important;
+        }
+    }
+</style>
+<!-- Add Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+body {
+        background-color: #FFF8F2;
+    }
+
+    /* Tutorial section styling */
+    .colorlib-tutorials {
+        background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%);
+        padding: 5em 0;
+    }
+    
+    .tutorial-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .tutorial-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    
+    .video-thumbnail {
+        position: relative;
+        cursor: pointer;
+        overflow: hidden;
+    }
+    
+    .video-thumbnail:hover .play-button {
+        background: var(--primary-color) !important;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+    
+    .play-button {
+        transition: all 0.3s ease;
+        pointer-events: none;
+    }
+    
+    .video-info {
+        padding: 20px;
+        flex: 1;
+    }
+    
+    .video-info h4 {
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #333;
+    }
+    
+    .video-info p {
+        color: #666;
+        margin-bottom: 15px;
+    }
+    
+    .video-meta {
+        display: flex;
+        justify-content: space-between;
+        color: #999;
+        font-size: 14px;
+        border-top: 1px solid #eee;
+        padding-top: 15px;
+    }
+    
+    .btn-primary {
+        background: var(--primary-color, #6aa89b);
+        border-color: var(--primary-color, #6aa89b);
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        background: var(--primary-dark, #5a978a);
+        border-color: var(--primary-dark, #5a978a);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(106, 168, 155, 0.3);
+    }
+    
+    /* Modal styles */
+    #videoModal {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .colorlib-tutorials {
+            padding: 3em 0;
+        }
+        
+        #videoModal > div {
+            width: 95%;
+            margin: 30px auto;
+        }
+        
+        #videoModal span {
+            right: 10px;
+            top: -40px;
+        }
+    }
+</style>
+
+<script>
+// Function to play video in modal
+function playVideo(videoUrl, thumbnailElement) {
+    const modal = document.getElementById('videoModal');
+    const modalVideo = document.getElementById('modalVideo');
+    
+    // Set video source
+    modalVideo.src = videoUrl;
+    
+    // Show modal
+    modal.style.display = 'block';
+    
+    // Play video
+    modalVideo.play().catch(function(error) {
+        console.log("Auto-play was prevented:", error);
+    });
+    
+    // Prevent body scrolling
+    document.body.style.overflow = 'hidden';
+}
+
+// Function to close modal
+function closeVideoModal() {
+    const modal = document.getElementById('videoModal');
+    const modalVideo = document.getElementById('modalVideo');
+    
+    // Pause video
+    modalVideo.pause();
+    
+    // Clear video source to stop loading
+    modalVideo.src = '';
+    
+    // Hide modal
+    modal.style.display = 'none';
+    
+    // Restore body scrolling
+    document.body.style.overflow = 'auto';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('videoModal');
+    if (event.target === modal) {
+        closeVideoModal();
+    }
+}
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeVideoModal();
+    }
+});
+</script>
+
+<!-- Add Font Awesome for icons if not already included -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    /* Tutorial section styling */
+    .colorlib-tutorials {
+        background: linear-gradient(135deg, #f9f9f9 0%, #ffffff 100%);
+    }
+    
+    .tutorial-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .tutorial-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    
+    .play-button {
+        transition: all 0.3s ease;
+    }
+    
+    .play-button:hover {
+        background: var(--primary-color) !important;
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+    
+    .video-info h4 {
+        font-weight: 600;
+    }
+    
+    .btn-primary {
+         background: #f8b500 !important;
+    border-color: #f8b500 !important;
+    color: white;
+}
+    
+    .btn-primary:hover {
+        background: var(--primary-dark, #5a978a);
+    border-color: var(--primary-dark, #5a978a);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(106, 168, 155, 0.3);
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .tutorial-card {
+            margin-bottom: 20px;
+        }
+        
+        .colorlib-tutorials {
+            padding: 3em 0;
+        }
+    }
+</style>
+
+{% endblock %}

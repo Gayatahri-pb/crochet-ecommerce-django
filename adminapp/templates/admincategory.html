@@ -1,0 +1,447 @@
+{% extends 'adminbase.html' %}
+{% block main %}
+
+<style>
+    /* Additional styles for category management */
+    .category-form-container {
+        background-color:  #D6EEDC;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 30px;
+    }
+    
+    .form-group {
+        margin-bottom: 25px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--dark-color);
+        font-size: 15px;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid var(--gray-medium);
+        border-radius: 6px;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        background-color: var(--light-color);
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(106, 168, 155, 0.1);
+    }
+    
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid var(--gray-medium);
+    }
+    
+    .btn-primary {
+        background-color: var(--primary-color);
+        border: none;
+        padding: 12px 25px;
+        border-radius: 6px;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-primary:hover {
+        background-color: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-view {
+        background-color: var(--primary-light);
+        color: var(--primary-color);
+        border: 1px solid var(--primary-light);
+        padding: 12px 25px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .btn-view:hover {
+        background-color: var(--primary-color);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .status {
+        padding: 6px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+        min-width: 80px;
+        text-align: center;
+    }
+    
+    .status.approved {
+        background-color: #e8f5e9;
+        color: var(--success-color);
+        border: 1px solid #c8e6c9;
+    }
+    
+    .status.rejected {
+        background-color: #ffebee;
+        color: var(--danger-color);
+        border: 1px solid #ffcdd2;
+    }
+    
+    .table-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+    
+    .btn-sm {
+        padding: 8px 12px;
+        border-radius: 5px;
+        font-size: 13px;
+        min-width: 40px;
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+    }
+    
+    .btn-sm.btn-primary {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+    }
+    
+    .btn-sm.btn-primary:hover {
+        background-color: var(--primary-dark);
+    }
+    
+    .btn-sm.btn-view {
+        background-color: var(--primary-light);
+        color: var(--primary-color);
+        border: 1px solid var(--primary-light);
+    }
+    
+    .btn-sm.btn-view:hover {
+        background-color: var(--primary-color);
+        color: white;
+    }
+    
+    .btn-sm.btn-reject {
+        background-color: var(--danger-color);
+        color: white;
+        border: none;
+    }
+    
+    .btn-sm.btn-reject:hover {
+        background-color: #d32f2f;
+    }
+    
+    .no-data {
+        text-align: center;
+        padding: 40px 20px;
+        color: var(--gray-dark);
+    }
+    
+    .no-data i {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.3;
+    }
+    
+    .section-title h3 {
+        color: var(--primary-color);
+        font-size: 22px;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--primary-light);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .section-title h3 i {
+        color: var(--primary-color);
+    }
+    
+    .form-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--gray-medium);
+    }
+    
+    .form-header h3 {
+        margin: 0;
+        color: var(--primary-color);
+        font-size: 20px;
+    }
+    
+    .form-header i {
+        font-size: 24px;
+        color: var(--primary-color);
+    }
+    
+    .form-help-text {
+        color: var(--gray-dark);
+        font-size: 13px;
+        margin-top: 5px;
+        font-style: italic;
+    }
+    
+    .category-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        border-left: 4px solid var(--primary-color);
+    }
+    
+    .stat-card h4 {
+        font-size: 24px;
+        margin-bottom: 5px;
+        color: var(--primary-color);
+    }
+    
+    .stat-card p {
+        font-size: 14px;
+        color: var(--gray-dark);
+        margin: 0;
+    }
+    
+    .textarea-field {
+        min-height: 100px;
+        resize: vertical;
+    }
+    
+    @media (max-width: 768px) {
+        .table-actions {
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .btn-sm {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .category-stats {
+            grid-template-columns: 1fr;
+        }
+        
+        .form-actions {
+            flex-direction: column;
+        }
+        
+        .form-actions button,
+        .form-actions a {
+            width: 100%;
+        }
+    }
+</style>
+<div class="section-title">
+    <h3><i class="fas fa-user-check"></i> Category Management</h3>
+</div>
+<div id="categories" class="tab-content active">
+    
+    <!-- Category Statistics -->
+    <div class="category-stats">
+        <div class="stat-card">
+            <h4>{{ categories|length }}</h4>
+            <p>Total Categories</p>
+        </div>
+        <div class="stat-card">
+            <h4>{{ categories|length }}</h4>
+            <p>Active Categories</p>
+        </div>
+       
+    </div>
+
+    <!-- Add/Edit Category Form -->
+    <div class="category-form-container">
+        <div class="form-header">
+            <h3>
+                <i class="fas fa-tags"></i>
+                {% if edit_mode %}Edit Category{% else %}Add New Category{% endif %}
+            </h3>
+        </div>
+        
+        <form method="POST" id="categoryForm">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_category_name">
+                    <i class="fas fa-tag"></i> Category Name
+                    <span style="color:var(--danger-color);">*</span>
+                </label>
+                {{ form.category_name }}
+                <div class="form-help-text">Enter a unique name for the category (e.g., Crochet Toys, Amigurumi)</div>
+            </div>
+            
+            <div class="form-group">
+                <label for="id_description">
+                    <i class="fas fa-align-left"></i> Description
+                </label>
+                {{ form.description }}
+                <div class="form-help-text">Describe this category to help sellers and customers</div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    {% if edit_mode %}Update Category{% else %}Add Category{% endif %}
+                </button>
+                
+                {% if edit_mode %}
+                <a href="{% url 'admin_add_category' %}" class="btn btn-view">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Category List -->
+    <div class="section-title">
+        <h3><i class="fas fa-list"></i> Category List</h3>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Category Name</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cat in categories %}
+                <tr style="transition: all 0.3s ease;">
+                    <td style="font-weight:600; color:var(--primary-color);">{{ forloop.counter }}</td>
+                    <td style="font-weight:600;">{{ cat.category_name }}</td>
+                    <td>
+                        <div style="max-width:300px; overflow:hidden; text-overflow:ellipsis;">
+                            {{ cat.description|default:"No description"|truncatechars:80 }}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="status {% if cat.status == 'ACTIVE' %}approved{% else %}rejected{% endif %}">
+                            <i class="fas fa-circle" style="font-size:8px; margin-right:5px;"></i>
+                            {{ cat.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{% url 'admin_edit_category' cat.id %}" 
+                               class="btn btn-sm btn-primary"
+                               title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            
+                            <a href="{% url 'admin_toggle_category_status' cat.id %}"
+                               class="btn btn-sm btn-view"
+                               title="{% if cat.status == 'ACTIVE' %}Deactivate{% else %}Activate{% endif %}">
+                                <i class="fas fa-{% if cat.status == 'ACTIVE' %}ban{% else %}check{% endif %}"></i>
+                            </a>
+                            
+                            <a href="{% url 'admin_delete_category' cat.id %}"
+                               class="btn btn-sm btn-reject"
+                               title="Delete"
+                               onclick="return confirm('Are you sure you want to delete this category? This action cannot be undone.');">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="no-data">
+                        <i class="fas fa-tags" style="color:var(--gray-medium);"></i>
+                        <h4>No categories found</h4>
+                        <p>Start by adding your first category above</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    // Add form validation
+    document.getElementById('categoryForm').addEventListener('submit', function(e) {
+        const categoryName = document.getElementById('id_category_name').value.trim();
+        if (!categoryName) {
+            e.preventDefault();
+            alert('Please enter a category name');
+            document.getElementById('id_category_name').focus();
+            return false;
+        }
+        return true;
+    });
+
+    // Add hover effects to table rows
+    document.addEventListener('DOMContentLoaded', function() {
+        const tableRows = document.querySelectorAll('.table-container tbody tr');
+        tableRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.backgroundColor = 'var(--primary-light)';
+                this.style.transform = 'translateX(5px)';
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                this.style.backgroundColor = '';
+                this.style.transform = '';
+            });
+        });
+        
+        // Add tooltips to action buttons
+        const actionButtons = document.querySelectorAll('.table-actions a');
+        actionButtons.forEach(btn => {
+            btn.addEventListener('mouseenter', function() {
+                const title = this.getAttribute('title');
+                if (title) {
+                    // You could add a custom tooltip here if needed
+                }
+            });
+        });
+    });
+</script>
+
+{% endblock %} 
